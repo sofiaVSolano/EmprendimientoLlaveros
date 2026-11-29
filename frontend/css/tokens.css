@@ -1,0 +1,198 @@
+/* ==========================================================================
+   TOKENS — sistema visual
+   Única fuente de valores de diseño. Ningún otro archivo debe escribir un
+   color hexadecimal, una fuente o una sombra "a mano": todo sale de aquí.
+   Documentación: /frontend/DESIGN-SYSTEM.md y /design-system (guía viva).
+   ========================================================================== */
+
+:root {
+  /* ── 1. Paleta base ─────────────────────────────────────────────────────
+     Nombres inspirados en los propios llaveros. 300 = suave, 500 = base,
+     700 = profundo (el único apto para texto pequeño sobre fondos claros). */
+
+  /* Principal — Fucsia */
+  --fucsia-300: #FF8FCB;
+  --fucsia-500: #FF3D9A;
+  --fucsia-700: #C8006E;
+
+  /* Secundarios — Uva y Pollito */
+  --uva-300: #B79BFF;
+  --uva-500: #7B3DFF;
+  --uva-700: #5216D9;
+  --pollito-300: #FFF08A;
+  --pollito-500: #FFE14D;
+  --pollito-600: #FFC21A;
+
+  /* Acentos — Rana, Mandarina, Hielo */
+  --rana-300: #B8FF8A;
+  --rana-500: #5BEA2B;
+  --mandarina-300: #FFB27A;
+  --mandarina-500: #FF7A1A;
+  --mandarina-700: #B84A00;
+  --hielo-300: #CDEEFF;
+  --hielo-500: #8FD8FF;
+
+  /* Neutros — Ciruela (tinta) y Algodón (papel) */
+  --ciruela-900: #2A0A1F;
+  --ciruela-800: #45142F;
+  --ciruela-600: #6B4A5C;
+  --algodon-50: #FFFBF2;
+  --algodon-100: #FFF4E0;
+  --rosa-100: #FFE4F0;            /* fondo suave del inicio */
+
+  /* Marca externa */
+  --whatsapp-500: #1FC15E;
+
+  /* ── 2. Roles semánticos ───────────────────────────────────────────────
+     Los componentes usan SOLO estos nombres. */
+  --color-primary: var(--fucsia-500);
+  --color-secondary: var(--uva-500);
+  --color-highlight: var(--pollito-500);
+  --color-accent-1: var(--rana-500);
+  --color-accent-2: var(--mandarina-500);
+  --color-accent-3: var(--hielo-500);
+
+  --ink: var(--ciruela-900);            /* texto sobre todo lo claro y brillante */
+  --ink-soft: var(--ciruela-600);       /* texto secundario sobre claros (≥ 6.9:1) */
+  --paper: var(--algodon-50);           /* texto sobre ciruela / uva / fucsia-700 */
+  --link: var(--fucsia-700);            /* texto pequeño de color sobre claros */
+
+  --bg-page: var(--algodon-100);
+  --bg-raised: var(--algodon-50);
+  --bg-field: #FFFFFF;
+
+  --danger-ink: #8A0040;
+  --danger-bg: #FFE0EE;
+  --danger-line: #D0005A;
+
+  /* ── 3. Tipografía ─────────────────────────────────────────────────── */
+  --font-display: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-body: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Gochi Hand', 'Comic Sans MS', cursive;
+
+  --fs-display-xl: clamp(3.6rem, 9.2vw, 8.4rem);
+  --fs-display-l: clamp(3rem, 8vw, 6.5rem);
+  --fs-display-m: clamp(2.4rem, 5.5vw, 4.4rem);
+  --fs-title: clamp(1.7rem, 2.6vw, 2.2rem);
+  --fs-hand-l: clamp(1.35rem, 2vw, 1.65rem);
+  --fs-hand: 1.25rem;
+  --fs-lead: clamp(1.08rem, 1.35vw, 1.22rem);
+  --fs-body: 1.0625rem;
+  --fs-small: .9rem;
+  --fs-micro: .8rem;
+
+  --lh-display: .9;
+  --lh-tight: 1.15;
+  --lh-body: 1.55;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --fw-black: 800;
+
+  /* ── 4. Espaciado (escala 4px) ─────────────────────────────────────── */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 7.5rem;
+  --gutter: max(1.1rem, calc((100% - var(--content-max)) / 2));
+  --content-max: 1180px;
+
+  /* ── 5. Formas ─────────────────────────────────────────────────────── */
+  --border-w: 3px;
+  --border: var(--border-w) solid var(--ink);
+  --radius-pill: 999px;
+  --radius-field: 16px;
+  --radius-card: 28px 28px 28px 8px;          /* esquina "mordida" de la marca */
+  --radius-note: 40px 40px 40px 10px;
+  --radius-blob-1: 58% 42% 55% 45% / 46% 58% 42% 54%;
+  --radius-blob-2: 42% 58% 38% 62% / 60% 40% 60% 40%;
+  --radius-blob-3: 50% 50% 46% 54% / 38% 44% 56% 62%;
+
+  /* ── 6. Sombras (siempre duras: estética de sticker) ───────────────── */
+  --shadow-color: var(--ink);
+  --shadow-sm: 3px 3px 0 var(--shadow-color);
+  --shadow-md: 5px 5px 0 var(--shadow-color);
+  --shadow-lg: 8px 8px 0 var(--shadow-color);
+  --shadow-photo: drop-shadow(0 22px 18px rgb(42 10 31 / .38));
+  --text-3d: 5px 5px 0 var(--ink);
+  --text-3d-double: 5px 5px 0 var(--ink), 10px 10px 0 var(--uva-500);
+
+  /* ── 7. Textura ────────────────────────────────────────────────────── */
+  --pipe-w: 12px;                 /* grosor por defecto de bordes de limpiapipas */
+  --felt-opacity: .5;             /* intensidad de la felpa sobre superficies */
+  --grain-opacity: .12;
+
+  /* ── 8. Movimiento ─────────────────────────────────────────────────── */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --dur-fast: .18s;
+  --dur: .35s;
+  --dur-slow: .7s;
+
+  /* ── 9. Capas ──────────────────────────────────────────────────────── */
+  --z-deco: -1;
+  --z-raised: 2;
+  --z-nav: 50;
+  --z-toast: 120;
+  --z-grain: 100;
+}
+
+/* ── Superficies ────────────────────────────────────────────────────────
+   Cada sección declara data-surface y los componentes se adaptan solos.
+   --on-surface siempre cumple ≥ 4.5:1 sobre --surface (ver tools/check-contrast.mjs). */
+:root,
+[data-surface='algodon'] {
+  --surface: var(--algodon-100);
+  --on-surface: var(--ink);
+  --on-surface-soft: var(--ink-soft);
+  --surface-accent: var(--fucsia-500);
+  --surface-accent-ink: var(--fucsia-700);
+  --shadow-color: var(--ink);
+}
+[data-surface='rosa'] {
+  --surface: var(--rosa-100);
+  --on-surface: var(--ink);
+  --on-surface-soft: var(--ink-soft);
+  --surface-accent: var(--fucsia-500);
+  --surface-accent-ink: var(--fucsia-700);
+  --shadow-color: var(--ink);
+}
+[data-surface='fucsia'] {
+  --surface: var(--fucsia-500);
+  --on-surface: var(--ink);
+  --on-surface-soft: var(--ink);
+  --surface-accent: var(--pollito-500);
+  --surface-accent-ink: var(--ink);
+  --shadow-color: var(--ink);
+}
+[data-surface='uva'] {
+  --surface: var(--uva-500);
+  --on-surface: var(--paper);
+  --on-surface-soft: var(--paper);
+  --surface-accent: var(--pollito-500);
+  --surface-accent-ink: var(--paper);
+  --shadow-color: var(--ink);
+}
+[data-surface='ciruela'] {
+  --surface: var(--ciruela-900);
+  --on-surface: var(--paper);
+  --on-surface-soft: #F3D9E6;
+  --surface-accent: var(--fucsia-500);
+  --surface-accent-ink: var(--fucsia-300);
+  --shadow-color: var(--fucsia-500);
+}
+[data-surface='pollito'] {
+  --surface: var(--pollito-500);
+  --on-surface: var(--ink);
+  --on-surface-soft: var(--ink);
+  --surface-accent: var(--fucsia-500);
+  --surface-accent-ink: var(--ink);
+  --shadow-color: var(--ink);
+}

@@ -1,0 +1,131 @@
+{
+  "products": [
+    {
+      "id": "pollito-rana",
+      "name": "Pollito Rana",
+      "tagline": "Un pollito con su gorro de rana puesto",
+      "description": "Pollito amarillo hecho vuelta por vuelta con limpiapipas, con gorro de rana verde neón, ojos saltones y cachetes rosaditos.",
+      "available": true,
+      "theme": {
+        "main": "#FFE14D",
+        "accent": "#5BEA2B"
+      },
+      "colors": [
+        "Amarillo",
+        "Verde neón"
+      ],
+      "images": [
+        {
+          "src": "/media/products/pollito-rana-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Pollito Rana visto de frente: pollito amarillo con gorro de rana verde"
+        },
+        {
+          "src": "/media/products/pollito-rana-lado.webp",
+          "view": "Lado",
+          "alt": "Llavero Pollito Rana visto de lado"
+        },
+        {
+          "src": "/media/products/pollito-rana-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Pollito Rana visto por detrás"
+        }
+      ]
+    },
+    {
+      "id": "pinguino",
+      "name": "Pingüino",
+      "tagline": "Esponjoso, de patitas amarillas",
+      "description": "Pingüino negro y blanco de limpiapipas, con aletas abiertas, pico naranja, patitas amarillas y ojos grandes.",
+      "available": true,
+      "theme": {
+        "main": "#8FD8FF",
+        "accent": "#FFC21A"
+      },
+      "colors": [
+        "Negro",
+        "Blanco",
+        "Amarillo"
+      ],
+      "images": [
+        {
+          "src": "/media/products/pinguino-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Pingüino visto de frente"
+        },
+        {
+          "src": "/media/products/pinguino-lado.webp",
+          "view": "Lado",
+          "alt": "Llavero Pingüino visto de lado"
+        },
+        {
+          "src": "/media/products/pinguino-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Pingüino visto por detrás"
+        }
+      ]
+    },
+    {
+      "id": "abeja",
+      "name": "Abeja",
+      "tagline": "Rayitas, antenas y alas de lazo",
+      "description": "Abeja a rayas amarillas y negras, con antenas enroscadas, alas blancas de limpiapipas y cachetes naranjas.",
+      "available": true,
+      "theme": {
+        "main": "#FF8FCB",
+        "accent": "#FFE14D"
+      },
+      "colors": [
+        "Amarillo",
+        "Negro",
+        "Blanco"
+      ],
+      "images": [
+        {
+          "src": "/media/products/abeja-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Abeja visto de frente"
+        },
+        {
+          "src": "/media/products/abeja-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Abeja visto por detrás, con alas blancas"
+        }
+      ]
+    },
+    {
+      "id": "reno-exotico",
+      "name": "Reno Exótico",
+      "collection": "exoticos",
+      "tagline": "Un reno amarillo con cuernos verde neón",
+      "description": "Reno de limpiapipas amarillo, con cuernos verde neón, orejitas blancas, ojos grandes y una nariz verde neón con borde blanco.",
+      "available": true,
+      "theme": {
+        "main": "#5BEA2B",
+        "accent": "#FFE14D"
+      },
+      "colors": [
+        "Amarillo",
+        "Verde neón",
+        "Blanco"
+      ],
+      "images": [
+        {
+          "src": "/media/products/reno-exotico-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Reno Exótico visto de frente: cara amarilla con cuernos verde neón y nariz verde"
+        },
+        {
+          "src": "/media/products/reno-exotico-lado.webp",
+          "view": "Lado",
+          "alt": "Llavero Reno Exótico visto de lado"
+        },
+        {
+          "src": "/media/products/reno-exotico-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Reno Exótico visto por detrás"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+/* ==========================================================================
+   Punto de entrada de estilos
+   El orden de las capas define la prioridad (de menor a mayor).
+   ========================================================================== */
+@layer tokens, base, textures, components, sections;
+
+@import url('tokens.css') layer(tokens);
+@import url('base.css') layer(base);
+@import url('textures.css') layer(textures);
+@import url('components.css') layer(components);
+@import url('sections.css') layer(sections);
+@import url('landing.css') layer(sections);
+@import url('auth.css') layer(sections);

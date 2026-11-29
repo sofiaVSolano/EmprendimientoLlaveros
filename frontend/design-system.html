@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema visual · Llaveros de limpiapipas</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:wght@400..800&family=Gochi+Hand&display=swap">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/styleguide.css">
+  <script type="module" src="/js/styleguide.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <filter id="pc-fuzz" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pc-fringe" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="9"/>
+      <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pc-fuzz-css" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="wa-icon" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.6 1.9 6.5L3 29l7.1-2.1c1.8 1 3.8 1.5 5.9 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3Zm0 23c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.2 1.2 1.2-4.1-.3-.4a10.3 10.3 0 0 1-1.6-5.5C5.3 9.9 10.1 5.2 16 5.2s10.6 4.7 10.6 10.5S21.9 26 16 26Zm5.8-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3Z"/>
+    </symbol>
+  </svg>
+
+  <!-- PORTADA ────────────────────────────────────────── -->
+  <header class="section sg-cover tex-felt" data-surface="fucsia">
+    <div class="section__deco" aria-hidden="true">
+      <span class="float float--spin sg-cover__d1" aria-hidden="true"><svg class="pc tx-pollito"><use href="#pc-flower"/></svg></span>
+      <span class="float float--bob sg-cover__d2" aria-hidden="true"><svg class="pc tx-uva"><use href="#pc-heart"/></svg></span>
+      <span class="float float--spin-rev sg-cover__d3" aria-hidden="true"><svg class="pc tx-rana"><use href="#pc-spiral"/></svg></span>
+    </div>
+    <p class="kicker"><span class="tag tag--solid">Fase 3</span> Identidad visual</p>
+    <h1 class="t-display t-outline t-3d-double sg-cover__title">Sistema<br><span class="sg-brand">visual</span></h1>
+    <p class="t-lead">
+      Guía viva: todo lo que ves aquí está hecho con los mismos tokens y componentes del sitio.
+      Si cambias un token en <code>css/tokens.css</code>, cambia aquí y en la página.
+    </p>
+    <nav class="sg-toc" aria-label="Contenido">
+      <a class="tag" href="#principios">Principios</a>
+      <a class="tag" href="#paleta">Paleta</a>
+      <a class="tag" href="#superficies">Superficies</a>
+      <a class="tag" href="#tipografia">Tipografía</a>
+      <a class="tag" href="#texturas">Texturas</a>
+      <a class="tag" href="#ilustraciones">Ilustraciones</a>
+      <a class="tag" href="#componentes">Componentes</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PRINCIPIOS ───────────────────────────────────── -->
+    <section id="principios" class="section" data-surface="algodon">
+      <h2 class="t-display-m sg-h">Cuatro reglas de la casa</h2>
+      <ol class="sg-rules">
+        <li class="note"><span class="note__num">1</span><h3 class="t-title">Lo brillante lleva tinta</h3>
+          <p>Sobre amarillo, verde, celeste, naranja o fucsia el texto siempre es ciruela. El crema solo va sobre ciruela o uva.</p></li>
+        <li class="note"><span class="note__num">2</span><h3 class="t-title">Nada es plano</h3>
+          <p>Toda superficie de color tiene felpa, vueltas de alambre o un borde peludo. Como un limpiapipas de verdad.</p></li>
+        <li class="note"><span class="note__num">3</span><h3 class="t-title">Sombras de sticker</h3>
+          <p>Sombras duras desplazadas, sin difuminar. Solo las fotos de producto llevan sombra suave.</p></li>
+        <li class="note"><span class="note__num">4</span><h3 class="t-title">Nada está derecho</h3>
+          <p>Etiquetas, notas y stickers giran entre −4° y 4°. Los textos largos y los campos se quedan rectos.</p></li>
+      </ol>
+    </section>
+
+    <!-- PALETA ───────────────────────────────────────── -->
+    <section id="paleta" class="section" data-surface="algodon">
+      <h2 class="t-display-m sg-h">Paleta</h2>
+      <p class="sg-intro">
+        Sale de los propios llaveros: el amarillo del pollito, el verde neón del gorro de rana, el negro y el blanco del pingüino,
+        y el fucsia de la marca para unirlo todo. Cada tarjeta muestra el contraste real del color con la tinta y con el crema.
+      </p>
+      <div data-palette></div>
+      <div class="card sg-contrast-rules">
+        <h3 class="t-title">Reglas de contraste</h3>
+        <ul>
+          <li><b>Texto normal:</b> mínimo 4.5:1 (WCAG AA). <b>Títulos grandes</b> (≥ 24px, o ≥ 18.7px en negrita) y bordes: mínimo 3:1.</li>
+          <li><b>Tinta ciruela</b> pasa AA sobre <em>todos</em> los colores de la paleta. Es el color de texto por defecto.</li>
+          <li><b>Crema</b> solo sobre ciruela (17.5:1) y uva (5.1:1). Nunca párrafos crema sobre fucsia (3.2:1).</li>
+          <li><b>Texto pequeño de color</b> sobre fondos claros: solo <code>--link</code> (fucsia profundo, 5.2:1).</li>
+          <li><b>Títulos de color</b> sobre superficies de color: siempre con contorno de tinta (<code>.t-outline</code>).</li>
+          <li><b>Botones de WhatsApp:</b> texto en tinta (7.6:1). El blanco sobre ese verde solo da 2.3:1.</li>
+          <li>Se verifica automáticamente con <code>npm run check:contrast</code> en <code>/frontend</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SUPERFICIES ──────────────────────────────────── -->
+    <section id="superficies" class="section" data-surface="algodon">
+      <h2 class="t-display-m sg-h">Superficies</h2>
+      <p class="sg-intro">Cada sección declara <code>data-surface</code> y los componentes cambian solos: color de texto, acentos y sombras.</p>
+      <div class="sg-surfaces">
+        <div class="sg-surface tex-felt" data-surface="algodon" data-surface-demo="algodon"></div>
+        <div class="sg-surface tex-felt" data-surface="fucsia" data-surface-demo="fucsia"></div>
+        <div class="sg-surface tex-felt" data-surface="pollito" data-surface-demo="pollito"></div>
+        <div class="sg-surface tex-felt" data-surface="uva" data-surface-demo="uva"></div>
+        <div class="sg-surface tex-felt" data-surface="ciruela" data-surface-demo="ciruela"></div>
+      </div>
+    </section>
+
+    <!-- TIPOGRAFÍA ───────────────────────────────────── -->
+    <section id="tipografia" class="section" data-surface="algodon">
+      <h2 class="t-display-m sg-h">Tipografía</h2>
+      <div class="sg-fonts">
+        <article class="card">
+          <p class="sg-label">Display · Bagel Fat One</p>
+          <p class="t-display-m">Aa Ññ 5.000</p>
+          <p>Letras gordas y redondas, como figuras dobladas con limpiapipas. Solo para títulos de 1.7rem en adelante. Nunca en párrafos.</p>
+        </article>
+        <article class="card">
+          <p class="sg-label">Texto · Bricolage Grotesque</p>
+          <p class="sg-body-sample">Aa Ññ — Llaveros hechos a mano, vuelta por vuelta.</p>
+          <p>Grotesca con carácter, de lectura cómoda y peso variable de 400 a 800. Para todo lo que se lee de corrido, botones y formularios.</p>
+        </article>
+        <article class="card">
+          <p class="sg-label">Mano · Gochi Hand</p>
+          <p class="t-hand-l">¡con ojitos y cachetes!</p>
+          <p>La voz de quien los hace: notas, etiquetas, numeración y comentarios. Máximo una línea o dos.</p>
+        </article>
+      </div>
+      <p class="sg-intro">
+        Descartadas: <i>Rubik Bubbles</i> y <i>Chewy</i> (divertidas pero se leen mal en tamaños medios),
+        <i>Fredoka</i> y <i>Nunito</i> (demasiado neutras, de plantilla).
+      </p>
+      <div class="sg-scale" data-type-scale>
+        <div><span class="sg-token">--fs-display-xl · .t-display</span><p class="t-display t-outline">Peluditos</p></div>
+        <div><span class="sg-token">--fs-display-l · .t-display-l</span><p class="t-display-l">El llaverario</p></div>
+        <div><span class="sg-token">--fs-display-m · .t-display-m</span><p class="t-display-m">Tu bolsita</p></div>
+        <div><span class="sg-token">--fs-title · .t-title</span><p class="t-title">Coordinamos</p></div>
+        <div><span class="sg-token">--fs-hand-l · .t-hand-l</span><p class="t-hand-l">Rayitas, antenas y alas de lazo</p></div>
+        <div><span class="sg-token">--fs-lead · .t-lead</span><p class="t-lead">Cada llavero se arma vuelta por vuelta, con limpiapipas de colores.</p></div>
+        <div><span class="sg-token">--fs-body</span><p>Pingüino negro y blanco de limpiapipas, con aletas abiertas y patitas amarillas.</p></div>
+        <div><span class="sg-token">--fs-small · .t-small</span><p class="t-small">Se abre WhatsApp con tu pedido escrito.</p></div>
+      </div>
+    </section>
+
+    <!-- TEXTURAS ─────────────────────────────────────── -->
+    <section id="texturas" class="section" data-surface="algodon">
+      <h2 class="t-display-m sg-h">Texturas de limpiapipas</h2>
+      <p class="sg-intro">Ninguna imagen de stock: todo es CSS, SVG y filtros. Así se arma un limpiapipas, capa por capa.</p>
+
+      <div class="sg-anatomy" data-anatomy></div>
+
+      <div class="sg-tex-grid">
+        <figure class="sg-tex">
+          <div class="sg-tex__demo tex-chenille tex-felt tx-pollito"></div>
+          <figcaption><b>.tex-chenille</b> Vueltas de alambre sobre un relleno de color. Toma el color de <code>--tex</code>.</figcaption>
+        </figure>
+        <figure class="sg-tex">
+          <div class="sg-tex__split">
+            <div class="sg-tex__demo" data-surface="fucsia"></div>
+            <div class="sg-tex__demo tex-felt" data-surface="fucsia"></div>
+          </div>
+          <figcaption><b>.tex-felt</b> Sin felpa / con felpa. Fibras generadas (<code>assets/textures/felt.svg</code>).</figcaption>
+        </figure>
+        <figure class="sg-tex">
+          <div class="sg-tex__demo sg-tex__frame tex-chenille tex-felt pipe-frame tx-hielo" data-frame></div>
+          <figcaption><b>.pipe-frame</b> Borde de limpiapipas: las vueltas salen del centro, como un anillo doblado.</figcaption>
+        </figure>
+        <figure class="sg-tex">
+          <div class="sg-lines">
+            <span class="pipe-line tx-fucsia"></span>
+            <span class="pipe-line tx-rana"></span>
+            <span class="pipe-line tx-uva"></span>
+            <span class="pipe-line tx-oro"></span>
+          </div>
+          <figcaption><b>.pipe-line</b> Divisor recto. El grosor sale de <code>--pipe-w</code>.</figcaption>
+        </figure>
+        <figure class="sg-tex">
+          <svg class="pipe-svg tx-mandarina sg-curve" viewBox="0 0 300 120" aria-hidden="true">
+            <path data-pipe="16" d="M15 90 C 60 0, 110 130, 160 60 S 250 0, 285 70"/>
+          </svg>
+          <figcaption><b>path[data-pipe]</b> Cualquier trazo SVG se vuelve limpiapipas con <code>js/lib/pipe.js</code>. Sirve para cuerdas y ganchos.</figcaption>
+        </figure>
+        <figure class="sg-tex">
+          <div class="sg-tex__demo sg-fuzz-demo tex-fuzz-edge" data-surface="uva"></div>
+          <figcaption><b>.tex-fuzz-edge</b> Deshilacha el contorno de cualquier forma o título.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ILUSTRACIONES ────────────────────────────────── -->
+    <section id="ilustraciones" class="section tex-felt" data-surface="ciruela">
+      <h2 class="t-display-m sg-h">Ilustraciones originales</h2>
+      <p class="sg-intro">
+        Figuras de un solo limpiapipas doblado, generadas con matemática (<code>tools/build-assets.mjs</code>):
+        una rosa polar de 5 pétalos, una espiral de Arquímedes, un corazón paramétrico, un resorte (trocoide) y una onda.
+        Se colorean con las clases <code>.tx-*</code>.
+      </p>
+      <div class="sg-illus" data-illus></div>
+    </section>
+
+    <!-- COMPONENTES ──────────────────────────────────── -->
+    <section id="componentes" class="section" data-surface="algodon">
+      <h2 class="t-display-m sg-h">Componentes</h2>
+
+      <h3 class="t-title sg-sub">Botones</h3>
+      <div class="sg-row-2">
+        <div class="sg-demo" data-surface="algodon">
+          <button class="btn" type="button">Agregar a la bolsita</button>
+          <button class="btn btn--ink" type="button">Ver el llaverario</button>
+          <button class="btn btn--paper" type="button">Inventa el tuyo ✎</button>
+          <button class="btn btn--whatsapp" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#wa-icon"/></svg>Pedir por WhatsApp</button>
+          <button class="btn btn--ghost" type="button">Pedir solo este</button>
+          <button class="btn btn--sm" type="button">Pequeño</button>
+        </div>
+        <div class="sg-demo tex-felt" data-surface="ciruela">
+          <button class="btn" type="button">Agregar a la bolsita</button>
+          <button class="btn btn--paper" type="button">Inventa el tuyo ✎</button>
+          <button class="btn btn--whatsapp" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#wa-icon"/></svg>Escríbenos</button>
+          <button class="btn btn--ghost" type="button">Fantasma</button>
+        </div>
+      </div>
+      <p class="sg-note t-small"><code>.btn</code> (amarillo, acción principal) · <code>--ink</code> (secundaria fuerte) · <code>--paper</code> · <code>--whatsapp</code> · <code>--ghost</code> · <code>--sm</code> · <code>--block</code>. Sobre superficies oscuras la sombra toma el acento de la superficie.</p>
+
+      <h3 class="t-title sg-sub">Etiquetas y stickers</h3>
+      <div class="sg-demo" data-surface="algodon">
+        <span class="tag">Amarillo</span>
+        <span class="tag">Verde neón</span>
+        <span class="tag tag--solid">Hechos a mano</span>
+        <span class="tag tag--hand">Un pollito con su gorro de rana</span>
+        <span class="tag tag--hand sg-tag-pink">Rayitas y antenas</span>
+        <p class="sticker">hecho<br>a mano</p>
+        <p class="sticker sticker--burst"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#pc-burst"/></svg><span><small>cada uno</small><b>$ 5.000</b></span></p>
+      </div>
+
+      <h3 class="t-title sg-sub">Tarjeta, nota y aviso</h3>
+      <div class="sg-row-3">
+        <div class="card"><p class="t-title">Tarjeta</p><p>Panel elevado con esquina mordida y doble sombra. El acento sale de <code>--card-accent</code>.</p></div>
+        <div class="note sg-note-demo"><span class="note__num">2</span><p class="t-title">Nota</p><p>Pasos y tips. El color sale de <code>--note-bg</code>.</p></div>
+        <div class="sg-demo sg-demo--center" data-surface="algodon">
+          <button class="btn btn--ink" type="button" data-toast-demo>Mostrar aviso</button>
+        </div>
+      </div>
+
+      <h3 class="t-title sg-sub">Formularios</h3>
+      <div class="sg-row-2">
+        <div class="sg-demo sg-demo--stack" data-surface="algodon">
+          <label class="field"><span class="field__label">Tu nombre</span><input type="text" placeholder="Opcional"></label>
+          <label class="field"><span class="field__label">¿Qué quieres crear? <b aria-hidden="true">*</b></span><textarea rows="2" placeholder="Ej: un gatito naranja…"></textarea></label>
+          <label class="field"><span class="field__label">Con error</span><input type="text" aria-invalid="true" value="gato"></label>
+          <p class="form-error">Cuéntanos un poquito más de tu idea.</p>
+        </div>
+        <div class="sg-demo sg-demo--stack" data-surface="algodon">
+          <div class="swatches">
+            <span class="swatch"><input type="checkbox" id="sg-c1" checked><label for="sg-c1" data-swatch="#FF8FCB">Rosado</label></span>
+            <span class="swatch"><input type="checkbox" id="sg-c2"><label for="sg-c2" data-swatch="#FFE14D">Amarillo</label></span>
+            <span class="swatch"><input type="checkbox" id="sg-c3"><label for="sg-c3" data-swatch="#5BEA2B">Verde neón</label></span>
+            <span class="swatch"><input type="checkbox" id="sg-c4"><label for="sg-c4" data-swatch="#1A1A1A">Negro</label></span>
+          </div>
+          <div class="stepper" role="group" aria-label="Cantidad"><button type="button" aria-label="Quitar uno">−</button><output>2</output><button type="button" aria-label="Agregar uno">+</button></div>
+        </div>
+      </div>
+
+      <h3 class="t-title sg-sub">Navegación</h3>
+      <div class="sg-nav-demo">
+        <div class="nav">
+          <a class="nav__logo" href="#"><svg class="nav__logo-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="#FF3D9A" stroke="#2A0A1F" stroke-width="3"><circle cx="32" cy="14" r="11"/><circle cx="49" cy="27" r="11"/><circle cx="43" cy="47" r="11"/><circle cx="21" cy="47" r="11"/><circle cx="15" cy="27" r="11"/></g><circle cx="32" cy="32" r="9" fill="#FFE14D" stroke="#2A0A1F" stroke-width="3"/></svg><span class="nav__logo-text">Llaveros<small>de limpiapipas</small></span></a>
+          <nav class="nav__links" aria-label="Ejemplo"><a class="nav__link" href="#">Llaveros</a><a class="nav__link" href="#">Inventa el tuyo</a></nav>
+          <button class="nav__bag" type="button"><span class="nav__bag-label">Bolsita</span><span class="nav__count">3</span></button>
+        </div>
+      </div>
+
+      <h3 class="t-title sg-sub">Ficha de producto</h3>
+      <p class="sg-note t-small">El mismo componente del catálogo, con los datos reales del primer producto de la API.</p>
+      <div class="sg-specimen" data-catalog></div>
+
+      <h3 class="t-title sg-sub">Elementos flotantes</h3>
+      <div class="sg-demo sg-floats tex-felt" data-surface="uva">
+        <div><span class="float float--spin" aria-hidden="true"><svg class="pc tx-pollito"><use href="#pc-flower"/></svg></span><code>.float--spin</code></div>
+        <div><span class="float float--bob" aria-hidden="true"><svg class="pc tx-fucsia"><use href="#pc-heart"/></svg></span><code>.float--bob</code></div>
+        <div><span class="float float--twinkle" aria-hidden="true"><svg class="pc tx-rana"><use href="#pc-star"/></svg></span><code>.float--twinkle</code></div>
+        <div><span class="float float--sway" aria-hidden="true"><svg class="pc tx-hielo"><use href="#pc-curl"/></svg></span><code>.float--sway</code></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+</body>
+</html>

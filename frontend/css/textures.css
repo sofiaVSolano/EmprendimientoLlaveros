@@ -1,0 +1,110 @@
+/* ==========================================================================
+   TEXTURAS — el limpiapipas como lenguaje visual
+
+   Anatomía de un limpiapipas real y cómo la imitamos:
+     1. Pelusa que se escapa del borde  → filtro SVG #pc-fringe / #pc-fuzz
+     2. Núcleo de color                 → trazo o fondo del color
+     3. Vueltas del alambre retorcido   → rayas finas perpendiculares
+                                          (stroke-dasharray en SVG,
+                                           repeating-*-gradient en CSS)
+     4. Brillo de la fibra              → raya clara desplazada arriba-izquierda
+     5. Felpa de la superficie          → mosaico de fibras assets/textures/felt.svg
+
+   Todas las texturas toman su color de --tex (o de `color` en SVG).
+   ========================================================================== */
+
+/* Paleta rápida para texturas e ilustraciones */
+.tx-fucsia { --tex: var(--fucsia-500); --tex-light: var(--fucsia-300); color: var(--fucsia-500); }
+.tx-uva { --tex: var(--uva-500); --tex-light: var(--uva-300); color: var(--uva-500); }
+.tx-pollito { --tex: var(--pollito-500); --tex-light: var(--pollito-300); color: var(--pollito-500); }
+.tx-oro { --tex: var(--pollito-600); --tex-light: var(--pollito-300); color: var(--pollito-600); }
+.tx-rana { --tex: var(--rana-500); --tex-light: var(--rana-300); color: var(--rana-500); }
+.tx-mandarina { --tex: var(--mandarina-500); --tex-light: var(--mandarina-300); color: var(--mandarina-500); }
+.tx-hielo { --tex: var(--hielo-500); --tex-light: var(--hielo-300); color: var(--hielo-500); }
+.tx-algodon { --tex: var(--algodon-50); --tex-light: #FFFFFF; color: var(--algodon-50); }
+
+/* ── Chenille: superficie rellena con vueltas de alambre ─────────────── */
+/* El color por defecto va como respaldo de var(), nunca como declaración de
+   --tex: así las clases .tx-* siempre ganan, sin importar el orden. */
+.tex-chenille {
+  background-color: var(--tex, var(--pollito-500));
+  background-image:
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 6px,
+      rgb(255 255 255 / .28) 6px 9px,
+      transparent 9px 14px,
+      rgb(42 10 31 / .08) 14px 18px
+    );
+}
+
+/* ── Felpa: fibras sobre cualquier superficie (capa ::after) ────────── */
+.tex-felt { position: relative; isolation: isolate; }
+.tex-felt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: url('/assets/textures/felt.svg') 0 0 / 200px 200px;
+  opacity: var(--felt-opacity);
+  mix-blend-mode: soft-light;
+}
+
+/* ── Borde peludo: deshilacha el contorno de una forma ──────────────── */
+.tex-fuzz-edge { filter: url(#pc-fuzz-css); }
+
+/* ── Línea de limpiapipas (divisor / subrayado recto) ───────────────── */
+.pipe-line {
+  --_c: var(--tex, var(--rana-500));
+  display: block;
+  height: var(--pipe-w);
+  border-radius: var(--radius-pill);
+  background:
+    linear-gradient(to bottom, rgb(255 255 255 / .4), transparent 40%, transparent 65%, rgb(42 10 31 / .2)),
+    repeating-linear-gradient(
+      100deg,
+      var(--_c) 0 4px,
+      var(--tex-light, var(--_c)) 4px 6px,
+      var(--_c) 6px 9px,
+      color-mix(in oklab, var(--_c), var(--ink) 18%) 9px 11px
+    );
+  /* Halo de pelusa: sombras del mismo color, deshilachadas por el filtro suave */
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--_c), transparent 45%);
+  filter: url(#pc-fuzz);
+}
+
+/* ── Marco de limpiapipas: borde que rodea una forma ───────────────────
+   Las vueltas salen del centro (conic-gradient), así quedan
+   perpendiculares al contorno, como un limpiapipas doblado en anillo. */
+.pipe-frame { position: relative; isolation: isolate; }
+.pipe-frame::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pipe-w) * -.5);
+  z-index: -1;
+  padding: var(--pipe-w);
+  border-radius: inherit;
+  --_c: var(--frame, var(--tex, var(--rana-500)));
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--_c) 0 1.1deg,
+    var(--frame-light, var(--tex-light, var(--_c))) 1.1deg 1.8deg,
+    var(--_c) 1.8deg 2.6deg,
+    color-mix(in oklab, var(--_c), var(--ink) 20%) 2.6deg 3.2deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: url(#pc-fuzz-css);
+  pointer-events: none;
+}
+
+/* ── Ilustraciones de limpiapipas (sprite) ─────────────────────────────
+   <svg class="pc tx-rana"><use href="#pc-heart"/></svg>
+   El color sale de `color`; el sprite añade pelusa, vueltas y brillo. */
+.pc { width: var(--pc-size, 80px); height: var(--pc-size, 80px); overflow: visible; }
+
+/* ── Cuerdas dinámicas (js/lib/pipe.js) ─────────────────────────────── */
+.pipe-svg { overflow: visible; }

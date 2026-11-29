@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Llaveros de limpiapipas hechos a mano</title>
+  <meta name="description" content="Llaveros artesanales hechos a mano con limpiapipas en Colombia. Pide los tuyos, personaliza un diseño o cuéntanos tu idea por WhatsApp.">
+  <meta name="theme-color" content="#FFE4F0">
+  <meta property="og:title" content="Llaveros de limpiapipas hechos a mano">
+  <meta property="og:description" content="Pequeños, peluditos y tuyos. Hechos vuelta por vuelta en Colombia.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <!-- Al publicar, cambia por la URL absoluta: https://tu-dominio.com/assets/og-image.jpg -->
+  <meta property="og:image" content="/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Llaveros de limpiapipas hechos a mano: pollito rana, pingüino y abeja">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:wght@400..800&family=Gochi+Hand&display=swap">
+  <link rel="stylesheet" href="/css/main.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <!-- Filtros de textura de limpiapipas (ver css/textures.css) -->
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <filter id="pc-fuzz" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pc-fringe" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="9"/>
+      <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Peluche: al pasar el cursor, las letras se ponen peludas (js/components/plush.js) -->
+    <filter id="plush" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="2" seed="5" result="fur"/>
+      <feDisplacementMap in="SourceGraphic" in2="fur" scale="14" xChannelSelector="R" yChannelSelector="G" result="shaggy"/>
+      <feMorphology in="shaggy" operator="dilate" radius="1"/>
+    </filter>
+    <filter id="pc-fuzz-css" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="wa-icon" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.6 1.9 6.5L3 29l7.1-2.1c1.8 1 3.8 1.5 5.9 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3Zm0 23c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.2 1.2 1.2-4.1-.3-.4a10.3 10.3 0 0 1-1.6-5.5C5.3 9.9 10.1 5.2 16 5.2s10.6 4.7 10.6 10.5S21.9 26 16 26Zm5.8-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3Z"/>
+    </symbol>
+    <symbol id="logo-mark" viewBox="0 0 64 64">
+      <g fill="#FF3D9A" stroke="#2A0A1F" stroke-width="3"><circle cx="32" cy="14" r="11"/><circle cx="49" cy="27" r="11"/><circle cx="43" cy="47" r="11"/><circle cx="21" cy="47" r="11"/><circle cx="15" cy="27" r="11"/></g>
+      <circle cx="32" cy="32" r="9" fill="#FFE14D" stroke="#2A0A1F" stroke-width="3"/>
+    </symbol>
+  </svg>
+
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <!-- NAVEGACIÓN ─────────────────────────────────────── -->
+  <header class="nav" data-nav>
+    <a class="nav__logo" href="/" data-link aria-label="Inicio">
+      <svg class="nav__logo-mark" aria-hidden="true"><use href="#logo-mark"/></svg>
+      <span class="nav__logo-text">Llaveros<small>de limpiapipas</small></span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <a class="nav__link" href="/" data-link data-route-link="inicio">Inicio</a>
+      <a class="nav__link" href="/productos" data-link data-route-link="productos">Productos</a>
+      <a class="nav__link" href="/personaliza" data-link data-route-link="personaliza">Personaliza</a>
+      <a class="nav__link" href="/contacto" data-link data-route-link="contacto">Contacto</a>
+    </nav>
+    <!-- Cuenta: «Entrar» sin sesión; con sesión, la inicial y un menú para cerrarla -->
+    <div class="nav__account" data-nav-account hidden>
+      <button class="nav__user" type="button" data-nav-user aria-expanded="false">
+        <span class="nav__avatar" data-nav-avatar aria-hidden="true">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="5.5"/><path d="M6 27c1.4-5.4 5.4-8.4 10-8.4s8.6 3 10 8.4"/></svg>
+        </span>
+        <span class="nav__user-label" data-nav-user-label>Entrar</span>
+      </button>
+      <div class="nav__menu" data-nav-menu hidden>
+        <p class="nav__menu-who">Entraste como<b data-nav-email></b></p>
+        <p class="nav__menu-quota" data-nav-quota></p>
+        <a class="btn btn--sm btn--block" href="/personaliza" data-link data-nav-create>✨ Crear un diseño</a>
+        <button class="btn btn--sm btn--ghost btn--block" type="button" data-nav-logout>Cerrar sesión</button>
+      </div>
+    </div>
+    <button class="nav__bag" type="button" data-open-bag aria-label="Abrir tu bolsita">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11h18l-1.6 15.2a2 2 0 0 1-2 1.8H10.6a2 2 0 0 1-2-1.8Z"/><path d="M11.5 11V9a4.5 4.5 0 0 1 9 0v2" fill="none"/></svg>
+      <span class="nav__bag-label">Bolsita</span>
+      <span class="nav__count" data-bag-count>0</span>
+    </button>
+    <button class="nav__burger" type="button" data-open-menu aria-label="Abrir menú" aria-haspopup="dialog">
+      <svg viewBox="0 0 40 30" aria-hidden="true" class="pipe-svg tx-fucsia">
+        <path data-pipe="5" d="M4 6 C 14 2, 26 10, 36 6"/>
+        <path data-pipe="5" d="M4 15 C 14 19, 26 11, 36 15"/>
+        <path data-pipe="5" d="M4 24 C 14 20, 26 28, 36 24"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Menú móvil -->
+  <dialog class="menu tex-felt" data-surface="fucsia" data-menu aria-label="Menú">
+    <div class="menu__inner">
+      <button class="icon-btn menu__close" type="button" data-close-menu aria-label="Cerrar menú">✕</button>
+      <nav aria-label="Menú móvil">
+        <ol class="menu__links">
+          <li><a href="/" data-link data-route-link="inicio"><span class="t-hand">01</span> Inicio</a></li>
+          <li><a href="/productos" data-link data-route-link="productos"><span class="t-hand">02</span> Productos</a></li>
+          <li><a href="/personaliza" data-link data-route-link="personaliza"><span class="t-hand">03</span> Personaliza</a></li>
+          <li><a href="/contacto" data-link data-route-link="contacto"><span class="t-hand">04</span> Contacto</a></li>
+        </ol>
+      </nav>
+      <a class="btn btn--whatsapp" data-contact-link href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#wa-icon"/></svg>Escríbenos
+      </a>
+      <span class="float float--spin menu__deco-1" aria-hidden="true"><svg class="pc tx-pollito"><use href="#pc-flower"/></svg></span>
+      <span class="float float--bob menu__deco-2" aria-hidden="true"><svg class="pc tx-uva"><use href="#pc-heart"/></svg></span>
+    </div>
+  </dialog>
+
+  <main id="contenido">
+    <!-- ═══ VISTA: INICIO ═══════════════════════════════════════════ -->
+    <section class="view" data-view="inicio" aria-labelledby="hero-title" data-title="Llaveros de limpiapipas hechos a mano">
+      <div class="section hero tex-felt" data-surface="rosa" data-hero data-trail>
+        <div class="hero__back" aria-hidden="true">
+          <span class="hero__glow"></span>
+          <span class="hero__poms"><i></i><i></i><i></i><i></i><i></i></span>
+          <svg class="hero__squiggle hero__squiggle--1 pipe-svg tx-algodon" viewBox="0 0 900 400" preserveAspectRatio="none">
+            <path data-pipe="16" d="M-20 300 C 120 120, 260 380, 380 220 S 560 40, 640 160 S 820 330, 940 120"/>
+          </svg>
+          <svg class="hero__squiggle hero__squiggle--2 pipe-svg tx-fucsia" viewBox="0 0 600 300" preserveAspectRatio="none">
+            <path data-pipe="14" d="M0 200 C 80 80, 160 80, 180 160 S 120 260, 220 230 S 360 60, 440 140 S 560 260, 620 120"/>
+          </svg>
+          <span class="hero__confetti"><i>✦</i><i>✿</i><i>★</i><i>✦</i><i>♥</i><i>✿</i><i>✦</i></span>
+          <div class="hero__blob hero__blob--1 tex-chenille tex-felt pipe-frame tx-uva depth-1"></div>
+          <div class="hero__blob hero__blob--2 tex-chenille tex-felt pipe-frame tx-pollito depth-2"></div>
+          <span class="float float--spin hero__d1 depth-3"><svg class="pc tx-pollito"><use href="#pc-flower"/></svg></span>
+          <span class="float float--twinkle hero__d2 depth-2"><svg class="pc tx-rana"><use href="#pc-star"/></svg></span>
+          <span class="float float--bob hero__d3 depth-3"><svg class="pc tx-fucsia"><use href="#pc-heart"/></svg></span>
+        </div>
+
+        <p class="kicker hero__kicker"><span class="tag tag--solid">Hechos a mano</span> con limpiapipas en Colombia</p>
+
+        <h1 id="hero-title" class="t-display hero__title" tabindex="-1" data-plush>
+          <span class="line line--1 t-outline t-3d"><span class="w">Pequeños,</span></span>
+          <span class="line line--2 t-outline t-3d"><span class="w">peluditos</span></span>
+          <span class="line line--3 t-outline t-3d"><span class="w">y</span> <em class="w">tuyos.</em></span>
+        </h1>
+
+        <!-- Llaveros colgando del techo (los crea js/components/hero.js) -->
+        <div class="hero__drops" data-hero-drops></div>
+
+        <div class="card hero__card">
+          <p class="hero__lead">
+            Llaveros armados vuelta por vuelta con limpiapipas de colores, ojitos y mucha paciencia.
+            Escoge el tuyo o inventa uno, y lo pedimos juntos por WhatsApp.
+          </p>
+          <div class="hero__ctas">
+            <a class="btn btn--ink" href="/productos" data-link>Ver los llaveros →</a>
+            <a class="btn btn--paper" href="/personaliza" data-link>Crear el mío ✎</a>
+          </div>
+        </div>
+
+        <a class="hero__badge" href="#como-nace" aria-label="100% hecho a mano: mira cómo nace un muñequito">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="badge-circle" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"/></defs>
+            <circle cx="100" cy="100" r="96" class="hero__badge-bg"/>
+            <text><textPath href="#badge-circle">100% HECHO A MANO ✿ VUELTA POR VUELTA ✿</textPath></text>
+          </svg>
+          <span class="hero__badge-hand" aria-hidden="true">🧶</span>
+        </a>
+
+        <a class="hero__scroll t-hand" href="#como-nace" aria-hidden="true" tabindex="-1">baja y mira cómo nace uno <span>↓</span></a>
+
+        <p class="sticker sticker--burst hero__price" data-price-sticker aria-label="Precio: 5.000 pesos cada uno">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#pc-burst"/></svg>
+          <span><small data-ref-label>cada uno</small><b data-ref-price>$ 5.000</b></span>
+        </p>
+      </div>
+      <div class="ribbon" aria-hidden="true">
+        <div class="ribbon__track">
+          <span>hecho a mano</span><span class="t-accent">✿</span><span>limpiapipas</span><span>★</span><span>ojitos saltones</span><span>♥</span><span>pedidos por WhatsApp</span><span>✿</span><span>hecho en Colombia</span><span>★</span>
+          <span>hecho a mano</span><span class="t-accent">✿</span><span>limpiapipas</span><span>★</span><span>ojitos saltones</span><span>♥</span><span>pedidos por WhatsApp</span><span>✿</span><span>hecho en Colombia</span><span>★</span>
+        </div>
+      </div>
+
+      <!-- ── 100% hecho a mano ── -->
+      <div class="section promise tex-felt" data-surface="algodon" data-trail>
+        <div class="section__deco" aria-hidden="true">
+          <span class="float float--spin promise__d1"><svg class="pc tx-pollito"><use href="#pc-flower"/></svg></span>
+          <span class="float float--bob promise__d2"><svg class="pc tx-fucsia"><use href="#pc-heart"/></svg></span>
+        </div>
+        <div class="promise__inner">
+          <p class="kicker"><span class="tag tag--solid promise__tag">Nuestra promesa</span></p>
+          <h2 class="promise__title t-display">
+            <span class="promise__big t-outline t-3d" data-plush>100%</span>
+            <span class="promise__line" data-plush>hecho a mano</span>
+          </h2>
+          <p class="promise__lead">
+            Sin moldes ni máquinas: solo limpiapipas, ojitos y mucha paciencia.
+            Cada vuelta se dobla a mano, por eso <b>ningún llavero queda idéntico a otro</b>.
+          </p>
+          <ul class="promise__list" role="list">
+            <li class="promise__item reveal-pop" data-tilt>
+              <svg class="pc tx-fucsia" aria-hidden="true"><use href="#pc-spiral"/></svg>
+              <b>Hecho con limpiapipas</b><span>Peluditos, suavecitos y de colores vivos.</span>
+            </li>
+            <li class="promise__item reveal-pop" data-tilt>
+              <svg class="pc tx-uva" aria-hidden="true"><use href="#pc-star"/></svg>
+              <b>Ninguno es igual</b><span>Cada vuelta queda a su manera: el tuyo es único.</span>
+            </li>
+            <li class="promise__item reveal-pop" data-tilt>
+              <svg class="pc tx-fucsia" aria-hidden="true"><use href="#pc-heart"/></svg>
+              <b>Hecho en Colombia</b><span>Armado por manos colombianas, uno por uno.</span>
+            </li>
+            <li class="promise__item reveal-pop" data-tilt>
+              <svg class="pc tx-pollito" aria-hidden="true"><use href="#pc-flower"/></svg>
+              <b>A tu gusto</b><span>Le cambiamos los colores o inventamos uno nuevo.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="promise__marquee" aria-hidden="true">
+          <div class="promise__track">
+            <span>vuelta por vuelta</span><i>✿</i><span>ojitos saltones</span><i>★</i><span>peludito</span><i>♥</i>
+            <span>vuelta por vuelta</span><i>✿</i><span>ojitos saltones</span><i>★</i><span>peludito</span><i>♥</i>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Así nace un muñequito (paso a paso con el scroll) ── -->
+      <div class="section birth tex-felt" data-surface="algodon" data-birth id="como-nace">
+        <header class="section__head">
+          <p class="kicker"><span class="tag tag--hand">paso a paso</span></p>
+          <h2 class="t-display-l birth__title">Así nace un <span class="t-outline t-3d birth__title-pop" data-plush>muñequito</span></h2>
+          <p class="t-hand-l">Baja despacito y míralo crecer ↓</p>
+        </header>
+        <div class="birth__grid">
+          <div class="birth__sticky">
+            <div class="birth__scene" data-birth-scene data-step="1">
+              <span class="birth__counter t-display" aria-hidden="true"><b data-birth-num>1</b>/5</span>
+              <svg class="birth__svg" viewBox="0 0 400 440" aria-hidden="true">
+                <defs>
+                  <radialGradient id="chick-shade" cx="36%" cy="30%" r="78%">
+                    <stop offset="0" stop-color="#FFF8C4"/><stop offset=".42" stop-color="#FFE14D"/>
+                    <stop offset=".82" stop-color="#FFC21A"/><stop offset="1" stop-color="#F0A500"/>
+                  </radialGradient>
+                  <linearGradient id="chick-metal" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#C9C6D3"/><stop offset="1" stop-color="#8E8A9C"/>
+                  </linearGradient>
+                  <clipPath id="chick-body"><circle cx="200" cy="255" r="108"/></clipPath>
+                </defs>
+                <!-- 1 · Limpiapipas rectos -->
+                <g class="birth__s birth__s1">
+                  <g class="pipe-svg tx-pollito"><path data-pipe="20" d="M60 340 L330 262"/></g>
+                  <g class="pipe-svg tx-rana"><path data-pipe="20" d="M70 290 L330 205"/></g>
+                  <g class="pipe-svg tx-fucsia"><path data-pipe="20" d="M80 240 L320 150"/></g>
+                  <g class="pipe-svg tx-mandarina"><path data-pipe="20" d="M110 380 L300 330"/></g>
+                </g>
+                <!-- 2 · Se enrolla (la espiral se dibuja sola) -->
+                <g class="birth__s birth__s2" filter="url(#pc-fuzz)">
+                  <path class="birth__spiral birth__spiral--ink" pathLength="1" d="M200.0 230.0 L201.2 229.6 L202.5 229.3 L203.8 229.2 L205.2 229.3 L206.6 229.5 L208.1 230.0 L209.5 230.6 L210.9 231.4 L212.2 232.5 L213.4 233.7 L214.5 235.1 L215.4 236.7 L216.2 238.4 L216.7 240.2 L217.1 242.2 L217.2 244.2 L217.0 246.3 L216.7 248.4 L216.0 250.4 L215.1 252.5 L213.9 254.5 L212.5 256.3 L210.8 258.0 L208.9 259.6 L206.8 260.9 L204.5 262.0 L202.0 262.9 L199.4 263.4 L196.7 263.7 L193.9 263.6 L191.1 263.2 L188.3 262.5 L185.6 261.5 L183.0 260.1 L180.5 258.3 L178.1 256.3 L176.0 254.0 L174.2 251.4 L172.6 248.5 L171.3 245.5 L170.4 242.2 L169.9 238.9 L169.7 235.4 L170.0 231.9 L170.6 228.4 L171.7 224.9 L173.2 221.5 L175.1 218.3 L177.4 215.3 L180.0 212.5 L183.0 210.0 L186.3 207.8 L189.9 206.0 L193.7 204.6 L197.7 203.7 L201.9 203.2 L206.1 203.1 L210.3 203.6 L214.6 204.6 L218.7 206.0 L222.7 207.9 L226.5 210.3 L230.0 213.2 L233.2 216.5 L236.1 220.2 L238.6 224.2 L240.6 228.5 L242.1 233.1 L243.1 237.8 L243.5 242.7 L243.4 247.7 L242.7 252.7 L241.4 257.6 L239.6 262.4 L237.2 267.0 L234.3 271.4 L230.8 275.4 L226.9 279.1 L222.6 282.3 L217.8 285.0 L212.7 287.2 L207.4 288.8 L201.9 289.8 L196.2 290.2 L190.5 289.9 L184.8 289.0 L179.1 287.4 L173.7 285.1 L168.5 282.3 L163.6 278.8 L159.1 274.7 L155.0 270.2 L151.5 265.1 L148.5 259.6 L146.1 253.8 L144.5 247.7 L143.5 241.4 L143.2 235.0 L143.6 228.5 L144.8 222.1 L146.8 215.8 L149.4 209.7 L152.8 203.9 L156.8 198.4 L161.5 193.5 L166.7 189.0 L172.5 185.2 L178.7 181.9 L185.3 179.4 L192.1 177.7 L199.2 176.7 L206.4 176.6 L213.6 177.2 L220.8 178.7 L227.8 181.0 L234.5 184.1 L240.9 188.0 L246.8 192.6 L252.3 197.9 L257.1 203.8 L261.2 210.2 L264.7 217.2 L267.3 224.5 L269.1 232.2 L270.0 240.0 L270.0 248.0 L269.2 255.9 L267.4 263.8 L264.7 271.4 L261.1 278.8 L256.7 285.7 L251.5 292.2 L245.6 298.1 L239.0 303.2 L231.8 307.7 L224.2 311.3 L216.1 314.0 L207.7 315.9 L199.0 316.7 L190.3 316.6 L181.6 315.5 L173.1 313.4 L164.7 310.3 L156.8 306.3 L149.3 301.3 L142.3 295.5 L136.0 289.0 L130.5 281.7 L125.8 273.8 L122.0 265.3 L119.2 256.5 L117.4 247.3 L116.6 237.9 L116.9 228.4 L118.3 219.0 L120.7 209.7 L124.2 200.8 L128.7 192.2 L134.2 184.1 L140.6 176.7 L147.8 170.0 L155.8 164.2 L164.4 159.2 L173.6 155.3 L183.3 152.4 L193.2 150.6 L203.4 149.9 L213.6 150.4 L223.8 152.0 L233.7 154.8 L243.3 158.8 L252.5 163.8 L261.1 169.8 L269.0 176.8 L276.0 184.7 L282.2 193.4 L287.4 202.8 L291.5 212.8 L294.4 223.2 L296.2 233.9 L296.8 244.9 L296.1 255.8 L294.1 266.7 L291.0 277.3 L286.6 287.6 L281.0 297.3 L274.4 306.4 L266.8 314.8 L258.2 322.2 L248.8 328.7 L238.6 334.1 L227.9 338.3 L216.7 341.3 L205.2 343.0 L193.5 343.4 L181.8 342.5 L170.2 340.2 L158.9 336.7 L148.0 331.8 L137.7 325.8"/>
+                  <path class="birth__spiral" pathLength="1" d="M200.0 230.0 L201.2 229.6 L202.5 229.3 L203.8 229.2 L205.2 229.3 L206.6 229.5 L208.1 230.0 L209.5 230.6 L210.9 231.4 L212.2 232.5 L213.4 233.7 L214.5 235.1 L215.4 236.7 L216.2 238.4 L216.7 240.2 L217.1 242.2 L217.2 244.2 L217.0 246.3 L216.7 248.4 L216.0 250.4 L215.1 252.5 L213.9 254.5 L212.5 256.3 L210.8 258.0 L208.9 259.6 L206.8 260.9 L204.5 262.0 L202.0 262.9 L199.4 263.4 L196.7 263.7 L193.9 263.6 L191.1 263.2 L188.3 262.5 L185.6 261.5 L183.0 260.1 L180.5 258.3 L178.1 256.3 L176.0 254.0 L174.2 251.4 L172.6 248.5 L171.3 245.5 L170.4 242.2 L169.9 238.9 L169.7 235.4 L170.0 231.9 L170.6 228.4 L171.7 224.9 L173.2 221.5 L175.1 218.3 L177.4 215.3 L180.0 212.5 L183.0 210.0 L186.3 207.8 L189.9 206.0 L193.7 204.6 L197.7 203.7 L201.9 203.2 L206.1 203.1 L210.3 203.6 L214.6 204.6 L218.7 206.0 L222.7 207.9 L226.5 210.3 L230.0 213.2 L233.2 216.5 L236.1 220.2 L238.6 224.2 L240.6 228.5 L242.1 233.1 L243.1 237.8 L243.5 242.7 L243.4 247.7 L242.7 252.7 L241.4 257.6 L239.6 262.4 L237.2 267.0 L234.3 271.4 L230.8 275.4 L226.9 279.1 L222.6 282.3 L217.8 285.0 L212.7 287.2 L207.4 288.8 L201.9 289.8 L196.2 290.2 L190.5 289.9 L184.8 289.0 L179.1 287.4 L173.7 285.1 L168.5 282.3 L163.6 278.8 L159.1 274.7 L155.0 270.2 L151.5 265.1 L148.5 259.6 L146.1 253.8 L144.5 247.7 L143.5 241.4 L143.2 235.0 L143.6 228.5 L144.8 222.1 L146.8 215.8 L149.4 209.7 L152.8 203.9 L156.8 198.4 L161.5 193.5 L166.7 189.0 L172.5 185.2 L178.7 181.9 L185.3 179.4 L192.1 177.7 L199.2 176.7 L206.4 176.6 L213.6 177.2 L220.8 178.7 L227.8 181.0 L234.5 184.1 L240.9 188.0 L246.8 192.6 L252.3 197.9 L257.1 203.8 L261.2 210.2 L264.7 217.2 L267.3 224.5 L269.1 232.2 L270.0 240.0 L270.0 248.0 L269.2 255.9 L267.4 263.8 L264.7 271.4 L261.1 278.8 L256.7 285.7 L251.5 292.2 L245.6 298.1 L239.0 303.2 L231.8 307.7 L224.2 311.3 L216.1 314.0 L207.7 315.9 L199.0 316.7 L190.3 316.6 L181.6 315.5 L173.1 313.4 L164.7 310.3 L156.8 306.3 L149.3 301.3 L142.3 295.5 L136.0 289.0 L130.5 281.7 L125.8 273.8 L122.0 265.3 L119.2 256.5 L117.4 247.3 L116.6 237.9 L116.9 228.4 L118.3 219.0 L120.7 209.7 L124.2 200.8 L128.7 192.2 L134.2 184.1 L140.6 176.7 L147.8 170.0 L155.8 164.2 L164.4 159.2 L173.6 155.3 L183.3 152.4 L193.2 150.6 L203.4 149.9 L213.6 150.4 L223.8 152.0 L233.7 154.8 L243.3 158.8 L252.5 163.8 L261.1 169.8 L269.0 176.8 L276.0 184.7 L282.2 193.4 L287.4 202.8 L291.5 212.8 L294.4 223.2 L296.2 233.9 L296.8 244.9 L296.1 255.8 L294.1 266.7 L291.0 277.3 L286.6 287.6 L281.0 297.3 L274.4 306.4 L266.8 314.8 L258.2 322.2 L248.8 328.7 L238.6 334.1 L227.9 338.3 L216.7 341.3 L205.2 343.0 L193.5 343.4 L181.8 342.5 L170.2 340.2 L158.9 336.7 L148.0 331.8 L137.7 325.8"/>
+                  <path class="birth__spiral birth__spiral--shine" pathLength="1" d="M200.0 230.0 L201.2 229.6 L202.5 229.3 L203.8 229.2 L205.2 229.3 L206.6 229.5 L208.1 230.0 L209.5 230.6 L210.9 231.4 L212.2 232.5 L213.4 233.7 L214.5 235.1 L215.4 236.7 L216.2 238.4 L216.7 240.2 L217.1 242.2 L217.2 244.2 L217.0 246.3 L216.7 248.4 L216.0 250.4 L215.1 252.5 L213.9 254.5 L212.5 256.3 L210.8 258.0 L208.9 259.6 L206.8 260.9 L204.5 262.0 L202.0 262.9 L199.4 263.4 L196.7 263.7 L193.9 263.6 L191.1 263.2 L188.3 262.5 L185.6 261.5 L183.0 260.1 L180.5 258.3 L178.1 256.3 L176.0 254.0 L174.2 251.4 L172.6 248.5 L171.3 245.5 L170.4 242.2 L169.9 238.9 L169.7 235.4 L170.0 231.9 L170.6 228.4 L171.7 224.9 L173.2 221.5 L175.1 218.3 L177.4 215.3 L180.0 212.5 L183.0 210.0 L186.3 207.8 L189.9 206.0 L193.7 204.6 L197.7 203.7 L201.9 203.2 L206.1 203.1 L210.3 203.6 L214.6 204.6 L218.7 206.0 L222.7 207.9 L226.5 210.3 L230.0 213.2 L233.2 216.5 L236.1 220.2 L238.6 224.2 L240.6 228.5 L242.1 233.1 L243.1 237.8 L243.5 242.7 L243.4 247.7 L242.7 252.7 L241.4 257.6 L239.6 262.4 L237.2 267.0 L234.3 271.4 L230.8 275.4 L226.9 279.1 L222.6 282.3 L217.8 285.0 L212.7 287.2 L207.4 288.8 L201.9 289.8 L196.2 290.2 L190.5 289.9 L184.8 289.0 L179.1 287.4 L173.7 285.1 L168.5 282.3 L163.6 278.8 L159.1 274.7 L155.0 270.2 L151.5 265.1 L148.5 259.6 L146.1 253.8 L144.5 247.7 L143.5 241.4 L143.2 235.0 L143.6 228.5 L144.8 222.1 L146.8 215.8 L149.4 209.7 L152.8 203.9 L156.8 198.4 L161.5 193.5 L166.7 189.0 L172.5 185.2 L178.7 181.9 L185.3 179.4 L192.1 177.7 L199.2 176.7 L206.4 176.6 L213.6 177.2 L220.8 178.7 L227.8 181.0 L234.5 184.1 L240.9 188.0 L246.8 192.6 L252.3 197.9 L257.1 203.8 L261.2 210.2 L264.7 217.2 L267.3 224.5 L269.1 232.2 L270.0 240.0 L270.0 248.0 L269.2 255.9 L267.4 263.8 L264.7 271.4 L261.1 278.8 L256.7 285.7 L251.5 292.2 L245.6 298.1 L239.0 303.2 L231.8 307.7 L224.2 311.3 L216.1 314.0 L207.7 315.9 L199.0 316.7 L190.3 316.6 L181.6 315.5 L173.1 313.4 L164.7 310.3 L156.8 306.3 L149.3 301.3 L142.3 295.5 L136.0 289.0 L130.5 281.7 L125.8 273.8 L122.0 265.3 L119.2 256.5 L117.4 247.3 L116.6 237.9 L116.9 228.4 L118.3 219.0 L120.7 209.7 L124.2 200.8 L128.7 192.2 L134.2 184.1 L140.6 176.7 L147.8 170.0 L155.8 164.2 L164.4 159.2 L173.6 155.3 L183.3 152.4 L193.2 150.6 L203.4 149.9 L213.6 150.4 L223.8 152.0 L233.7 154.8 L243.3 158.8 L252.5 163.8 L261.1 169.8 L269.0 176.8 L276.0 184.7 L282.2 193.4 L287.4 202.8 L291.5 212.8 L294.4 223.2 L296.2 233.9 L296.8 244.9 L296.1 255.8 L294.1 266.7 L291.0 277.3 L286.6 287.6 L281.0 297.3 L274.4 306.4 L266.8 314.8 L258.2 322.2 L248.8 328.7 L238.6 334.1 L227.9 338.3 L216.7 341.3 L205.2 343.0 L193.5 343.4 L181.8 342.5 L170.2 340.2 L158.9 336.7 L148.0 331.8 L137.7 325.8"/>
+                </g>
+                <!-- 3 · Toma forma: bolita de vueltas -->
+                <g class="birth__s birth__s3">
+                  <ellipse cx="200" cy="378" rx="92" ry="12" fill="#2A0A1F" opacity=".14"/>
+                  <g class="birth__wing birth__wing--l"><path d="M100 262 Q58 292 92 330 Q118 300 100 262Z" fill="#FFD21F" stroke="#2A0A1F" stroke-width="5" stroke-linejoin="round" filter="url(#pc-fuzz)"/></g>
+                  <g class="birth__wing birth__wing--r"><path d="M300 262 Q342 292 308 330 Q282 300 300 262Z" fill="#FFD21F" stroke="#2A0A1F" stroke-width="5" stroke-linejoin="round" filter="url(#pc-fuzz)"/></g>
+                  <g filter="url(#pc-fuzz)">
+                    <circle cx="200" cy="255" r="108" fill="url(#chick-shade)"/>
+                    <g clip-path="url(#chick-body)" fill="none" stroke-linecap="round">
+                      <g stroke="#E8A800" stroke-width="4" opacity=".55"><path d="M70 150 Q200 176 330 150"/><path d="M70 167 Q200 193 330 167"/><path d="M70 184 Q200 210 330 184"/><path d="M70 201 Q200 227 330 201"/><path d="M70 218 Q200 244 330 218"/><path d="M70 235 Q200 261 330 235"/><path d="M70 252 Q200 278 330 252"/><path d="M70 269 Q200 295 330 269"/><path d="M70 286 Q200 312 330 286"/><path d="M70 303 Q200 329 330 303"/><path d="M70 320 Q200 346 330 320"/><path d="M70 337 Q200 363 330 337"/><path d="M70 354 Q200 380 330 354"/></g>
+                      <g stroke="#FFFFFF" stroke-width="2.5" opacity=".45" transform="translate(0 -5)"><path d="M70 150 Q200 176 330 150"/><path d="M70 167 Q200 193 330 167"/><path d="M70 184 Q200 210 330 184"/><path d="M70 201 Q200 227 330 201"/><path d="M70 218 Q200 244 330 218"/><path d="M70 235 Q200 261 330 235"/><path d="M70 252 Q200 278 330 252"/><path d="M70 269 Q200 295 330 269"/><path d="M70 286 Q200 312 330 286"/><path d="M70 303 Q200 329 330 303"/><path d="M70 320 Q200 346 330 320"/><path d="M70 337 Q200 363 330 337"/><path d="M70 354 Q200 380 330 354"/></g>
+                    </g>
+                    <circle cx="200" cy="255" r="108" fill="none" stroke="#2A0A1F" stroke-width="5"/>
+                  </g>
+                  <g class="birth__tuft pipe-svg tx-mandarina">
+                    <path data-pipe="11" d="M200 150 C 192 124, 170 124, 178 140"/>
+                    <path data-pipe="11" d="M200 150 C 206 120, 230 122, 222 138"/>
+                    <path data-pipe="11" d="M200 150 C 198 132, 198 122, 200 112"/>
+                  </g>
+                </g>
+                <!-- 4 · Ojitos y detalles -->
+                <g class="birth__s birth__s4">
+                  <g class="birth__eye"><circle cx="162" cy="238" r="27" fill="#fff" stroke="#2A0A1F" stroke-width="4.5"/><circle cx="167" cy="247" r="14" fill="#2A0A1F"/><circle cx="172" cy="241" r="5" fill="#fff"/></g>
+                  <g class="birth__eye"><circle cx="238" cy="238" r="27" fill="#fff" stroke="#2A0A1F" stroke-width="4.5"/><circle cx="243" cy="247" r="14" fill="#2A0A1F"/><circle cx="248" cy="241" r="5" fill="#fff"/></g>
+                  <ellipse cx="126" cy="282" rx="19" ry="11" fill="#FF8FCB" opacity=".9"/>
+                  <ellipse cx="274" cy="282" rx="19" ry="11" fill="#FF8FCB" opacity=".9"/>
+                  <path d="M184 268 Q200 258 216 268 Q208 288 200 290 Q192 288 184 268Z" fill="#FF7A1A" stroke="#2A0A1F" stroke-width="4" stroke-linejoin="round"/>
+                  <g fill="#FF7A1A" stroke="#2A0A1F" stroke-width="4" filter="url(#pc-fuzz)">
+                    <ellipse cx="168" cy="364" rx="24" ry="12"/>
+                    <ellipse cx="232" cy="364" rx="24" ry="12"/>
+                  </g>
+                </g>
+                <!-- 5 · Aro, cadenita y ¡listo! -->
+                <g class="birth__s birth__s5">
+                  <g fill="none" stroke="url(#chick-metal)" stroke-width="5">
+                    <ellipse cx="200" cy="132" rx="6" ry="10"/>
+                    <ellipse cx="200" cy="114" rx="10" ry="6"/>
+                    <ellipse cx="200" cy="98" rx="6" ry="10"/>
+                  </g>
+                  <circle cx="200" cy="54" r="32" fill="none" stroke="#2A0A1F" stroke-width="12"/>
+                  <circle cx="200" cy="54" r="32" fill="none" stroke="url(#chick-metal)" stroke-width="7"/>
+                  <svg class="pc tx-pollito birth__spark" x="306" y="70" width="58" height="58"><use href="#pc-star"/></svg>
+                  <svg class="pc tx-fucsia birth__spark" x="36" y="112" width="50" height="50"><use href="#pc-heart"/></svg>
+                  <svg class="pc tx-rana birth__spark" x="318" y="320" width="44" height="44"><use href="#pc-flower"/></svg>
+                </g>
+              </svg>
+              <div class="birth__progress" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+          <ol class="birth__steps" role="list">
+            <li class="birth__step" data-birth-step="1">
+              <span class="note__num">1</span>
+              <h3 class="t-title">Escogemos los colores</h3>
+              <p>Todo empieza con limpiapipas rectos: el amarillo del pollito, el verde de la rana, el rosado de los cachetes…</p>
+            </li>
+            <li class="birth__step" data-birth-step="2">
+              <span class="note__num">2</span>
+              <h3 class="t-title">Enrollamos vuelta por vuelta</h3>
+              <p>Cada limpiapipas se enrolla apretadito, como un caracol. Aquí es donde se va la paciencia.</p>
+            </li>
+            <li class="birth__step" data-birth-step="3">
+              <span class="note__num">3</span>
+              <h3 class="t-title">Le damos forma</h3>
+              <p>Las vueltas se apilan y se moldean con los dedos hasta que sale una bolita redonda y peludita.</p>
+            </li>
+            <li class="birth__step" data-birth-step="4">
+              <span class="note__num">4</span>
+              <h3 class="t-title">Ojitos y detalles</h3>
+              <p>Le ponemos ojitos saltones, cachetes, piquito y patitas. ¡En este momento cobra vida!</p>
+            </li>
+            <li class="birth__step" data-birth-step="5">
+              <span class="note__num">5</span>
+              <h3 class="t-title">Aro y ¡listo para ti!</h3>
+              <p>Lleva su aro con cadenita y sale directo a tu morral, tus llaves o tu estuche.</p>
+              <a class="btn btn--ink birth__cta" href="/productos" data-link>Conoce a la familia →</a>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ── Cuidados ── -->
+      <div class="section care tex-felt" data-surface="pollito">
+        <div class="section__deco" aria-hidden="true">
+          <span class="float float--spin-rev care__d1"><svg class="pc tx-fucsia"><use href="#pc-flower"/></svg></span>
+          <span class="float float--twinkle care__d2"><svg class="pc tx-uva"><use href="#pc-star"/></svg></span>
+        </div>
+        <header class="section__head">
+          <p class="kicker"><span class="tag tag--solid">Cuidados</span></p>
+          <h2 class="t-display-l care__title">Cuídalo <span class="t-outline t-3d" data-plush>bonito</span></h2>
+          <p class="care__lead">Tu llaverito es suave y delicado. Con estos mimos te dura mucho más:</p>
+        </header>
+        <svg class="care__rope pipe-svg tx-fucsia" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+          <path data-pipe="14" d="M0 20 C 200 70, 400 70, 600 40 S 1000 10, 1200 50"/>
+        </svg>
+        <ul class="care__list" role="list">
+          <li class="note care__tip reveal-pop">
+            <span class="care__icon" aria-hidden="true">💧</span>
+            <h3>Nada de agua</h3>
+            <p>No lo mojes ni lo metas a la lavadora. Si se ensucia, límpialo con un pañito apenas húmedo.</p>
+          </li>
+          <li class="note care__tip reveal-pop">
+            <span class="care__icon" aria-hidden="true">🪮</span>
+            <h3>Péinalo</h3>
+            <p>Si la pelusa se aplasta, espónjala con los dedos o con un cepillo de dientes seco.</p>
+          </li>
+          <li class="note care__tip reveal-pop">
+            <span class="care__icon" aria-hidden="true">☀️</span>
+            <h3>Lejos del calor</h3>
+            <p>No lo dejes al sol fuerte ni cerca del fuego: el limpiapipas pierde color.</p>
+          </li>
+          <li class="note care__tip reveal-pop">
+            <span class="care__icon" aria-hidden="true">🤲</span>
+            <h3>Con cariño</h3>
+            <p>Cuélgalo siempre del aro y no lo jales de los ojitos, las alas ni las antenas.</p>
+          </li>
+          <li class="note care__tip reveal-pop">
+            <span class="care__icon" aria-hidden="true">👶</span>
+            <h3>No es para bebés</h3>
+            <p>Tiene piezas pequeñas como los ojitos: mantenlo lejos de niños menores de 3 años.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- ── Cierre ── -->
+      <div class="section closer tex-felt" data-surface="fucsia" data-trail>
+        <h2 class="t-display-l closer__title"><span class="t-outline t-3d">¿Ya sabes cuál</span> <span class="t-outline t-3d closer__pop" data-plush>es el tuyo?</span></h2>
+        <div class="closer__ctas">
+          <a class="btn btn--ink" href="/productos" data-link>Ver los llaveros →</a>
+          <a class="btn btn--paper" href="/personaliza" data-link>Inventar uno ✎</a>
+        </div>
+        <span class="float float--bob closer__d1" aria-hidden="true"><svg class="pc tx-pollito"><use href="#pc-star"/></svg></span>
+        <span class="float float--spin closer__d2" aria-hidden="true"><svg class="pc tx-algodon"><use href="#pc-spiral"/></svg></span>
+      </div>
+    </section>
+
+    <!-- ═══ VISTA: PRODUCTOS ════════════════════════════════════════ -->
+    <section class="view" data-view="productos" aria-labelledby="catalog-title" data-title="Productos · Llaveros de limpiapipas">
+      <div class="section catalog" data-surface="algodon">
+        <header class="catalog__head">
+          <div>
+            <p class="kicker">El catálogo</p>
+            <h2 id="catalog-title" class="t-display-l" tabindex="-1">
+              El <span class="title-underline"><span class="t-outline t-3d">llaverario</span><svg class="pipe-svg tx-rana" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path data-pipe="9" d="M6 16 C 40 2, 70 28, 105 15 S 170 2, 205 15 S 265 28, 294 12"/></svg></span>
+            </h2>
+          </div>
+          <p class="catalog__aside t-hand-l">
+            Mira cada uno de frente, de lado y de espaldas.<br>¿Otro color? También se puede.
+            <a class="catalog__exotic-link" href="#exoticos">✦ Mira los exóticos ↓</a>
+          </p>
+        </header>
+        <div class="catalog__list" data-catalog aria-live="polite">
+          <p class="catalog__status t-hand-l" data-catalog-status>Desenredando limpiapipas…</p>
+        </div>
+
+        <aside class="card catalog__custom" aria-label="Personalizar un diseño">
+          <span class="float float--spin catalog__custom-deco" aria-hidden="true"><svg class="pc tx-fucsia"><use href="#pc-spiral"/></svg></span>
+          <p class="t-title">¿Te gustó uno, pero lo quieres distinto?</p>
+          <p>Cualquier diseño se puede hacer en <b>otros colores</b> o con <b>un detalle especial</b>: un lazo, una inicial, un accesorio… Cuéntanos y lo armamos para ti.</p>
+          <a class="btn btn--ink" href="/personaliza" data-link>Personalizar un diseño →</a>
+        </aside>
+      </div>
+
+      <!-- ── Llaveros exóticos (productos con "collection": "exoticos") ── -->
+      <div class="section exotic tex-felt" data-surface="algodon" data-exotic-section id="exoticos" data-trail hidden>
+        <div class="exotic__shine" aria-hidden="true"></div>
+        <div class="section__deco" aria-hidden="true">
+          <span class="float float--spin exotic__d1"><svg class="pc tx-rana"><use href="#pc-flower"/></svg></span>
+          <span class="float float--twinkle exotic__d2"><svg class="pc tx-fucsia"><use href="#pc-star"/></svg></span>
+          <span class="float float--bob exotic__d3"><svg class="pc tx-uva"><use href="#pc-spiral"/></svg></span>
+        </div>
+        <header class="exotic__head">
+          <p class="exotic__badge" aria-hidden="true"><span>✦ edición ✦</span><b>exótica</b></p>
+          <p class="kicker"><span class="tag tag--hand exotic__tag">colores que no esperas</span></p>
+          <h2 class="t-display-l exotic__title">
+            Llaveros <span class="t-outline t-3d exotic__word" data-plush>exóticos</span>
+          </h2>
+          <p class="exotic__lead">
+            Los mismos muñequitos peluditos, pero en <b>combinaciones de colores locas</b>:
+            neón, contrastes y mezclas que no vas a ver en ningún otro lado.
+          </p>
+        </header>
+        <div class="catalog__list exotic__list" data-exotic aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ═══ VISTA: PERSONALIZA ══════════════════════════════════════ -->
+    <section class="view" data-view="personaliza" aria-labelledby="custom-title" data-title="Personaliza · Llaveros de limpiapipas">
+      <div class="section custom tex-felt" data-surface="ciruela">
+        <div class="section__deco" aria-hidden="true">
+          <span class="float float--twinkle custom__d1"><svg class="pc tx-pollito"><use href="#pc-star"/></svg></span>
+          <span class="float float--bob custom__d2"><svg class="pc tx-rana"><use href="#pc-heart"/></svg></span>
+        </div>
+        <svg class="custom__question pipe-svg tx-pollito reveal-draw" viewBox="0 0 200 300" aria-hidden="true">
+          <path data-pipe="22" d="M48 86 C 44 36, 92 14, 124 26 C 166 42, 170 96, 136 122 C 108 144, 100 160, 100 196"/>
+          <path data-pipe="26" d="M100 252 C 96 248, 104 244, 102 254 C 100 262, 96 258, 100 252"/>
+        </svg>
+
+        <div class="custom__intro">
+          <p class="kicker">Personaliza</p>
+          <h2 id="custom-title" class="t-display-l custom__title" tabindex="-1">
+            <span class="custom__q1">¿Lo imaginaste?</span>
+            <span class="custom__q2 t-outline t-3d">¡Podemos crearlo!</span>
+          </h2>
+          <ul class="custom__ways">
+            <li><b>¿Te gustó un diseño?</b> Lo hacemos en otros colores o le agregamos un detalle.</li>
+            <li><b>¿Algo totalmente nuevo?</b> Tu mascota, tu personaje favorito, los colores de tu equipo…</li>
+          </ul>
+          <p class="custom__lead">El precio de los personalizados se acuerda según el diseño.</p>
+          <div class="custom__ctas">
+            <a class="btn btn--whatsapp" data-quote-link href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#wa-icon"/></svg>
+              Cotizar por WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <form id="idea" class="ticket" data-custom-form novalidate>
+          <div class="ticket__hole" aria-hidden="true"></div>
+          <h3 class="t-title ticket__title">Hoja de idea <span>Nº ✿</span></h3>
+
+          <fieldset class="field">
+            <legend class="field__label">¿Partimos de un diseño?</legend>
+            <div class="bases" data-bases></div>
+          </fieldset>
+
+          <label class="field">
+            <span class="field__label" data-idea-label>¿Qué quieres crear? <b aria-hidden="true">*</b></span>
+            <textarea name="idea" rows="3" maxlength="800" required
+              placeholder="Ej: un gatito naranja con manchas blancas y un lazo rosado…"></textarea>
+            <span class="field__hint"><span data-idea-count>0</span>/800</span>
+          </label>
+
+          <fieldset class="field">
+            <legend class="field__label">Colores que imaginas</legend>
+            <div class="swatches" data-swatches></div>
+          </fieldset>
+
+          <!-- Vista previa con IA (solo si el servidor tiene clave) -->
+          <div class="ai" data-ai hidden>
+            <button class="btn btn--paper btn--block ai__btn" type="button" data-ai-generate>
+              ✨ Ver cómo podría quedar
+            </button>
+            <p class="ai__hint">Creamos una imagen de referencia con IA a partir de tu idea y de los llaveros que ya hicimos. <b class="ai__quota" data-ai-quota hidden></b></p>
+            <p class="ai__who" data-ai-who hidden>
+              <span class="ai__who-dot" aria-hidden="true"></span>
+              <span>Entraste como <b data-ai-email></b></span>
+              <button class="ai__logout" type="button" data-ai-logout>Salir</button>
+            </p>
+
+            <!-- Escena de carga: un limpiapipas se enrolla, le salen ojitos y le cae el aro -->
+            <div class="ai__stage" data-ai-loading hidden role="status" aria-live="polite">
+              <div class="ai__canvas" aria-hidden="true">
+                <span class="ai__halo"></span>
+                <span class="ai__ring"></span>
+                <svg class="ai__coil pipe-svg tx-fucsia" data-ai-coil viewBox="-8 -8 116 116">
+                  <defs>
+                    <mask id="ai-draw" maskUnits="userSpaceOnUse" x="-8" y="-8" width="116" height="116">
+                      <path class="ai__draw" pathLength="1" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"
+                        d="M50 50c0-5 7-6 9-1 3 7-4 13-11 12-10-1-14-12-10-20 6-11 21-12 29-4 10 10 8 27-4 35-14 9-33 4-40-11-8-18 3-39 21-44"/>
+                    </mask>
+                  </defs>
+                  <g mask="url(#ai-draw)">
+                    <path data-pipe="9" d="M50 50c0-5 7-6 9-1 3 7-4 13-11 12-10-1-14-12-10-20 6-11 21-12 29-4 10 10 8 27-4 35-14 9-33 4-40-11-8-18 3-39 21-44"/>
+                  </g>
+                </svg>
+                <span class="ai__eyes"><i></i><i></i></span>
+                <span class="ai__spark ai__spark--1">✦</span>
+                <span class="ai__spark ai__spark--2">✿</span>
+                <span class="ai__spark ai__spark--3">★</span>
+                <span class="ai__spark ai__spark--4">✦</span>
+              </div>
+              <p class="ai__step" data-ai-loading-text>Enrollando limpiapipas…</p>
+              <div class="ai__bar" aria-hidden="true"><span data-ai-progress></span></div>
+              <p class="ai__time" data-ai-time>Suele tardar entre 30 y 60 segundos. ¡No cierres la página!</p>
+            </div>
+
+            <!-- La IA se quedó sin saldo: la persona puede avisarle al dueño -->
+            <div class="ai__out" data-ai-out hidden role="alert">
+              <p class="ai__out-title">🪫 La IA se quedó sin pilas</p>
+              <p class="ai__out-text">Por ahora no podemos crear imágenes. Avísale al dueño de la página para que la recargue, y mientras tanto envía tu idea por WhatsApp: igual la hacemos.</p>
+              <a class="btn btn--sm btn--ink ai__notify" data-ai-notify href="#" target="_blank" rel="noopener">📣 Avísale al dueño de la página</a>
+              <p class="ai__out-thanks" data-ai-thanks hidden>¡Gracias por avisar! 💛</p>
+            </div>
+            <figure class="ai__result" data-ai-result hidden>
+              <img data-ai-image alt="Imagen de referencia generada con IA de tu llavero" width="1024" height="1024">
+              <figcaption>Imagen de referencia creada con IA. El llavero real se hace a mano y puede variar.</figcaption>
+              <div class="ai__actions">
+                <a class="btn btn--sm btn--paper" data-ai-download download="mi-llavero-referencia">Descargar</a>
+                <button class="btn btn--sm btn--paper" type="button" data-ai-share hidden>Compartir</button>
+                <button class="btn btn--sm btn--ghost" type="button" data-ai-again>Otra versión</button>
+              </div>
+            </figure>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">Cantidad</span>
+              <input name="quantity" type="number" inputmode="numeric" min="1" max="200" value="1">
+            </label>
+            <label class="field">
+              <span class="field__label">¿Para cuándo?</span>
+              <input name="deadline" type="text" maxlength="60" placeholder="Opcional">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">Tu nombre</span>
+              <input name="name" type="text" maxlength="60" autocomplete="given-name" placeholder="Opcional">
+            </label>
+            <label class="field">
+              <span class="field__label">Ciudad</span>
+              <input name="city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Opcional">
+            </label>
+          </div>
+
+          <p class="form-error" data-form-error role="alert" hidden></p>
+          <button class="btn btn--whatsapp btn--block" type="submit">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#wa-icon"/></svg>
+            Enviar mi idea por WhatsApp
+          </button>
+          <p class="ai__attach-tip t-small" data-ai-tip hidden>Al abrir WhatsApp, adjunta la imagen que descargaste para que la veamos.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ═══ VISTA: CONTACTO ═════════════════════════════════════════ -->
+    <section class="view" data-view="contacto" aria-labelledby="outro-title" data-title="Contacto · Llaveros de limpiapipas">
+      <div class="section outro tex-felt" data-surface="pollito">
+        <div class="outro__grid">
+          <div class="outro__body">
+            <p class="kicker">Contacto</p>
+            <h2 id="outro-title" class="t-display outro__title" tabindex="-1">
+              <span class="t-outline">¿Cuál se va</span>
+              <span class="outro__title-2 t-outline t-3d">contigo?</span>
+            </h2>
+            <p class="t-lead outro__lead">
+              Escríbenos por WhatsApp para pedir los tuyos, preguntar por colores o contarnos una idea.
+            </p>
+            <a class="btn btn--whatsapp outro__cta" data-contact-link href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#wa-icon"/></svg>
+              Escribir al <span data-wa-display>WhatsApp</span>
+            </a>
+          </div>
+
+          <!-- Tablero: los llaveros colgando de una cuerda de limpiapipas -->
+          <div class="board tex-chenille tex-felt pipe-frame" data-garland>
+            <svg class="rope pipe-svg tx-fucsia" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+              <path data-pipe="16" d="M-10 40 C 120 100, 220 100, 300 62 S 480 20, 610 56"/>
+            </svg>
+            <div class="garland__hangers" data-garland-hangers></div>
+            <p class="board__note t-hand">¡dales un empujoncito!</p>
+          </div>
+        </div>
+
+        <div class="steps">
+          <h3 class="t-display-m steps__title">Así de fácil</h3>
+          <div class="steps__board">
+            <svg class="steps__path pipe-svg tx-fucsia" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+              <path data-pipe="16" d="M-20 70 C 180 150, 320 10, 600 60 S 1000 140, 1220 40"/>
+            </svg>
+            <ol class="steps__list">
+              <li class="note reveal-pop"><span class="note__num">1</span><h4 class="t-title">Escoge</h4><p>Un llavero del catálogo, uno personalizado o una idea nueva.</p></li>
+              <li class="note reveal-pop"><span class="note__num">2</span><h4 class="t-title">Envía</h4><p>Se abre WhatsApp con tu pedido ya escrito. Solo dale enviar.</p></li>
+              <li class="note reveal-pop"><span class="note__num">3</span><h4 class="t-title">Coordinamos</h4><p>Por el chat confirmamos disponibilidad, pago y entrega.</p></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <footer class="section footer tex-felt" data-surface="ciruela">
+        <p class="footer__wordmark t-display" data-wordmark aria-label="Hecho a mano">hecho a mano</p>
+        <p class="t-hand-l footer__line">Llaveros de limpiapipas hechos a mano en Colombia.</p>
+        <nav class="footer__nav" aria-label="Pie de página">
+          <a class="tag" href="/" data-link>Inicio</a>
+          <a class="tag" href="/productos" data-link>Productos</a>
+          <a class="tag" href="/personaliza" data-link>Personaliza</a>
+          <a class="tag" href="/contacto" data-link>Contacto</a>
+        </nav>
+        <span class="pipe-line tx-fucsia footer__line-pipe" aria-hidden="true"></span>
+        <div class="footer__bottom t-small">
+          <p>© <span data-year></span> · Hecho con limpiapipas y paciencia.</p>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- BOLSITA ───────────────────────────────────────────── -->
+  <dialog class="drawer bag" data-bag aria-labelledby="bag-title">
+    <form method="dialog" class="bag__inner" data-bag-form>
+      <header class="bag__head">
+        <h2 id="bag-title" class="t-display-m">Tu bolsita</h2>
+        <button class="icon-btn" type="button" data-close-bag aria-label="Cerrar">✕</button>
+      </header>
+      <ul class="bag__items" data-bag-items></ul>
+      <p class="bag__empty t-hand-l" data-bag-empty>Todavía no hay llaveros aquí. ¡Ve a escoger!</p>
+      <div class="bag__checkout" data-bag-checkout>
+        <p class="bag__total">Total <b data-bag-total>$0</b></p>
+        <label class="field">
+          <span class="field__label">Tu nombre</span>
+          <input name="name" type="text" maxlength="60" autocomplete="given-name" placeholder="Opcional">
+        </label>
+        <label class="field">
+          <span class="field__label">Ciudad</span>
+          <input name="city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Opcional">
+        </label>
+        <label class="field">
+          <span class="field__label">Nota</span>
+          <textarea name="notes" rows="2" maxlength="400" placeholder="¿Es un regalo? ¿Otro color? ¿Algún detalle?"></textarea>
+        </label>
+        <p class="form-error" data-bag-error role="alert" hidden></p>
+        <button class="btn btn--whatsapp btn--block" type="submit" value="send">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#wa-icon"/></svg>
+          Pedir por WhatsApp
+        </button>
+        <p class="bag__fine t-small">Se abre WhatsApp con tu pedido escrito. Allí confirmamos todo.</p>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CUENTA (para diseñar con IA) ──────────────────────────
+       Pompi, un llavero de pompón, reacciona a lo que escribes:
+       sigue tu correo con la mirada, se tapa los ojos con la contraseña… -->
+  <dialog class="auth" data-auth aria-labelledby="auth-title">
+    <div class="auth__scene tex-felt" data-surface="ciruela">
+      <div class="section__deco" aria-hidden="true">
+        <span class="float float--spin auth__d1"><svg class="pc tx-pollito"><use href="#pc-flower"/></svg></span>
+        <span class="float float--twinkle auth__d2"><svg class="pc tx-rana"><use href="#pc-star"/></svg></span>
+        <span class="float float--bob auth__d3"><svg class="pc tx-hielo"><use href="#pc-heart"/></svg></span>
+      </div>
+
+      <div class="buddy" data-buddy data-mood="idle" aria-hidden="true">
+        <span class="buddy__ring"></span>
+        <div class="buddy__swing" data-buddy-swing>
+          <div class="buddy__body" data-buddy-body>
+            <svg class="buddy__chain" viewBox="0 0 24 90" preserveAspectRatio="none">
+              <ellipse cx="12" cy="12" rx="6.5" ry="10"/><ellipse cx="12" cy="34" rx="4.5" ry="9"/><ellipse cx="12" cy="56" rx="6.5" ry="10"/><ellipse cx="12" cy="78" rx="4.5" ry="9"/>
+            </svg>
+            <svg class="buddy__antennae pipe-svg tx-rana" viewBox="0 0 200 90">
+              <path data-pipe="9" d="M74 88 C 66 60, 46 50, 36 26"/>
+              <path data-pipe="9" d="M126 88 C 134 60, 154 50, 164 26"/>
+            </svg>
+            <span class="buddy__pom buddy__pom--l"></span>
+            <span class="buddy__pom buddy__pom--r"></span>
+            <svg class="buddy__ball pipe-svg tx-fucsia" viewBox="0 0 200 200" data-buddy-ball>
+              <circle class="buddy__fringe" cx="100" cy="100" r="86"/>
+              <circle class="buddy__core" cx="100" cy="100" r="78"/>
+            </svg>
+            <span class="buddy__cheek buddy__cheek--l"></span>
+            <span class="buddy__cheek buddy__cheek--r"></span>
+            <span class="buddy__eyes" data-buddy-eyes>
+              <span class="buddy__eye"><i></i></span>
+              <span class="buddy__eye"><i></i></span>
+            </span>
+            <svg class="buddy__mouth" viewBox="0 0 60 34">
+              <path class="m-smile" d="M10 10 C 18 28, 42 28, 50 10"/>
+              <path class="m-grin" d="M8 8 C 14 32, 46 32, 52 8 Z"/>
+              <path class="m-o" d="M30 6 C 40 6, 40 26, 30 26 C 20 26, 20 6, 30 6 Z"/>
+              <path class="m-flat" d="M16 16 C 24 19, 36 13, 44 16"/>
+              <path class="m-sad" d="M12 24 C 20 10, 40 10, 48 24"/>
+            </svg>
+            <svg class="buddy__arm buddy__arm--l pipe-svg tx-pollito" viewBox="0 0 90 90">
+              <path data-pipe="10" d="M80 12 C 60 20, 38 30, 22 58"/>
+              <circle class="buddy__hand" cx="22" cy="60" r="17"/>
+            </svg>
+            <svg class="buddy__arm buddy__arm--r pipe-svg tx-pollito" viewBox="0 0 90 90">
+              <path data-pipe="10" d="M10 12 C 30 20, 52 30, 68 58"/>
+              <circle class="buddy__hand" cx="68" cy="60" r="17"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <p class="auth__say" data-buddy-say aria-hidden="true">¡Hola! Soy Pompi.</p>
+      <p class="auth__brand t-hand" aria-hidden="true">hecho a mano, pensado contigo</p>
+    </div>
+
+    <div class="auth__panel">
+      <button class="icon-btn auth__close" type="button" data-auth-close aria-label="Cerrar">✕</button>
+      <p class="kicker">✨ Diseña con IA</p>
+      <h2 id="auth-title" class="t-display-m auth__title" data-auth-title tabindex="-1">¡Hagamos tu cuenta!</h2>
+      <p class="auth__lead" data-auth-lead></p>
+
+      <!-- Entrar / crear cuenta / olvidé / contraseña nueva -->
+      <div class="auth__main" data-auth-main>
+        <div class="auth__tabs" role="group" aria-label="¿Ya tienes cuenta?" data-auth-tabs data-mode="register">
+          <span class="auth__tab-pill" aria-hidden="true"></span>
+          <button type="button" data-auth-mode="register" aria-pressed="true">Crear cuenta</button>
+          <button type="button" data-auth-mode="login" aria-pressed="false">Ya tengo cuenta</button>
+        </div>
+
+        <div class="auth__social" data-auth-social hidden>
+          <a class="btn btn--paper btn--block auth__google" href="/api/auth/google" data-auth-google>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            Continuar con Google
+          </a>
+          <p class="auth__or" aria-hidden="true"><span>o con tu correo</span></p>
+        </div>
+
+        <form class="auth__form" data-auth-form novalidate>
+          <label class="field" data-auth-email-field>
+            <span class="field__label">Correo</span>
+            <input name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required
+              placeholder="tu@correo.com" spellcheck="false" autocapitalize="off">
+          </label>
+          <div class="field" data-auth-pass-field>
+            <label class="field__label" for="auth-password" data-auth-pass-label>Contraseña</label>
+            <div class="auth__pass">
+              <input id="auth-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required
+                aria-describedby="auth-meter-text">
+              <button class="auth__peek" type="button" data-auth-peek aria-pressed="false" aria-label="Mostrar contraseña">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="auth__peek-off" d="M4 4l16 16"/></svg>
+              </button>
+            </div>
+            <!-- Medidor: cada letra es una vuelta de limpiapipas -->
+            <div class="auth__meter" data-auth-meter>
+              <svg class="pipe-svg tx-fucsia" data-auth-meter-pipe viewBox="-6 -10 312 44" aria-hidden="true">
+                <defs>
+                  <mask id="auth-meter-mask" maskUnits="userSpaceOnUse" x="-6" y="-10" width="312" height="44">
+                    <path class="auth__meter-draw" data-auth-meter-draw pathLength="1" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"
+                      d="M4 12 C 24 -2, 34 26, 54 12 S 84 -2, 104 12 S 134 26, 154 12 S 184 -2, 204 12 S 234 26, 254 12 S 284 -2, 296 12"/>
+                  </mask>
+                </defs>
+                <g mask="url(#auth-meter-mask)">
+                  <path data-pipe="9" d="M4 12 C 24 -2, 34 26, 54 12 S 84 -2, 104 12 S 134 26, 154 12 S 184 -2, 204 12 S 234 26, 254 12 S 284 -2, 296 12"/>
+                </g>
+              </svg>
+              <span class="auth__meter-text t-hand" id="auth-meter-text" data-auth-meter-text>Mínimo 8 letras: cada una es una vuelta</span>
+            </div>
+          </div>
+
+          <p class="form-error" data-auth-error role="alert" hidden></p>
+          <button class="auth__link auth__link--strong" type="button" data-auth-resend-inline hidden>✉️ Reenviarme el correo de confirmación</button>
+          <button class="btn btn--block auth__submit" type="submit" data-auth-submit>Crear mi cuenta ✨</button>
+          <p class="auth__fine t-small" data-auth-fine>Te enviaremos un correo para confirmar que es tuyo. Solo lo usamos para contar tus diseños.</p>
+          <p class="auth__links">
+            <button class="auth__link" type="button" data-auth-goto="forgot" hidden>¿Olvidaste tu contraseña?</button>
+            <button class="auth__link" type="button" data-auth-goto="login" hidden>← Volver a entrar</button>
+          </p>
+        </form>
+      </div>
+
+      <!-- Revisa tu correo / bienvenida -->
+      <div class="auth__sent" data-auth-sent hidden>
+        <div class="auth__envelope" data-auth-envelope aria-hidden="true"><span class="auth__envelope-flap"></span><span class="auth__envelope-heart">♥</span></div>
+        <p class="auth__sent-text" data-auth-sent-text></p>
+        <p class="auth__tip t-hand" data-auth-tip>¿No llega? Mira en spam o en «Promociones».</p>
+        <p class="form-error" data-auth-sent-error role="alert" hidden></p>
+        <button class="btn btn--block auth__submit" type="button" data-auth-sent-primary>Ya lo confirmé: entrar</button>
+        <button class="btn btn--ghost btn--block" type="button" data-auth-resend>Reenviar el correo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+</body>
+</html>

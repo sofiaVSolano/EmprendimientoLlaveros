@@ -1,0 +1,92 @@
+/* ==========================================================================
+   BASE — reset, tipografía y utilidades globales
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: var(--bg-page);
+  overflow-x: clip;
+}
+/* Grano de papel sobre todo el sitio */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px dashed var(--uva-500); outline-offset: 4px; border-radius: 6px; }
+[data-surface='uva'] :focus-visible, [data-surface='ciruela'] :focus-visible { outline-color: var(--pollito-500); }
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.skip {
+  position: absolute; left: var(--space-4); top: -4rem; z-index: 200;
+  background: var(--ink); color: var(--pollito-500);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
+}
+.skip:focus { top: var(--space-4); }
+
+/* ── Tipografía ─────────────────────────────────────────────────────────
+   Display (Bagel Fat One): solo títulos ≥ 1.7rem. Letras gordas y
+     redondas, como figuras hechas con limpiapipas.
+   Texto (Bricolage Grotesque): todo lo que se lee de corrido.
+   Mano (Gochi Hand): notas, etiquetas y comentarios; nunca párrafos largos. */
+.t-display, .t-display-l, .t-display-m, .t-title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-display);
+  letter-spacing: -.01em;
+  margin: 0;
+}
+.t-display { font-size: var(--fs-display-xl); letter-spacing: -.015em; }
+.t-display-l { font-size: var(--fs-display-l); }
+.t-display-m { font-size: var(--fs-display-m); }
+.t-title { font-size: var(--fs-title); line-height: 1; }
+
+/* Regla de contorno: un título de color sobre una superficie de color
+   SIEMPRE lleva contorno de tinta. El contraste se mide contra el contorno. */
+.t-outline {
+  -webkit-text-stroke: var(--outline-w, 3px) var(--ink);
+  paint-order: stroke fill;
+}
+.t-3d { text-shadow: var(--text-3d); }
+.t-3d-double { text-shadow: var(--text-3d-double); }
+
+.t-hand { font-family: var(--font-hand); font-size: var(--fs-hand); line-height: var(--lh-tight); }
+.t-hand-l { font-family: var(--font-hand); font-size: var(--fs-hand-l); line-height: var(--lh-tight); }
+.t-lead { font-size: var(--fs-lead); font-weight: var(--fw-medium); max-width: 34rem; }
+.t-small { font-size: var(--fs-small); }
+.t-micro { font-size: var(--fs-micro); }
+.t-soft { color: var(--on-surface-soft); }
+.t-accent { color: var(--surface-accent-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,597 @@
+/* ==========================================================================
+   COMPONENTES — piezas reutilizables
+   Todas leen colores de los roles semánticos y de la superficie
+   (data-surface), nunca valores sueltos.
+   ========================================================================== */
+
+/* ── Sección ───────────────────────────────────────────────────────────
+   <section class="section tex-felt" data-surface="uva"> */
+.section {
+  position: relative;
+  padding: var(--space-9) var(--gutter);
+  background-color: var(--surface);
+  color: var(--on-surface);
+  overflow: hidden;
+  isolation: isolate;
+}
+.section__head { text-align: center; max-width: 52rem; margin: 0 auto var(--space-8); }
+.section__head > * + * { margin-top: var(--space-4); }
+.section__deco { position: absolute; inset: 0; z-index: var(--z-deco); pointer-events: none; }
+
+/* ── Botón ─────────────────────────────────────────────────────────────
+   .btn (pollito, CTA principal) · --ink · --paper · --whatsapp · --ghost
+   Tamaños: --sm · --block */
+.btn {
+  --btn-bg: var(--pollito-500);
+  --btn-fg: var(--ink);
+  --btn-shadow: var(--shadow-color);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 3.1rem;
+  padding: .8rem 1.5rem;
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: var(--fw-black);
+  font-size: 1.05rem;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--btn-shadow);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn svg { width: 1.35em; height: 1.35em; flex: none; }
+.btn:hover { transform: translate(-2px, -2px) rotate(-1.5deg); box-shadow: 7px 7px 0 var(--btn-shadow); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--btn-shadow); }
+.btn[disabled] { opacity: .6; cursor: progress; }
+
+.btn--ink { --btn-bg: var(--ink); --btn-fg: var(--pollito-500); --btn-shadow: var(--pollito-500); }
+.btn--paper { --btn-bg: var(--paper); }
+/* Texto en tinta: blanco sobre verde WhatsApp solo da 2.3:1 */
+.btn--whatsapp { --btn-bg: var(--whatsapp-500); }
+.btn--ghost { --btn-bg: transparent; box-shadow: none; }
+.btn--ghost:hover { --btn-bg: var(--paper); }
+[data-surface='ciruela'] .btn--ghost, [data-surface='uva'] .btn--ghost { --btn-fg: var(--paper); border-color: var(--paper); }
+[data-surface='ciruela'] .btn--ghost:hover, [data-surface='uva'] .btn--ghost:hover { --btn-fg: var(--ink); }
+/* Dentro de papel claro (hoja de idea, tarjetas) vuelve a tinta aunque la sección sea oscura */
+:is(.ticket, .card, .viewer, .drawer) .btn--ghost { --btn-fg: var(--ink); border-color: var(--ink); }
+.btn--sm { min-height: 2.4rem; padding: .45rem 1rem; font-size: .92rem; }
+.btn--block { width: 100%; }
+
+.icon-btn {
+  display: grid; place-items: center;
+  width: 2.6rem; height: 2.6rem;
+  border: var(--border); border-radius: 50%;
+  background: var(--paper); color: var(--ink);
+  font-weight: var(--fw-black); cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur) var(--ease-spring);
+}
+.icon-btn:hover { transform: rotate(90deg); }
+
+/* ── Etiqueta ──────────────────────────────────────────────────────────
+   .tag (contorno) · --solid (tinta) · --hand (nota a mano, color con --tag-bg) */
+.tag {
+  --tag-bg: var(--paper);
+  --tag-fg: var(--ink);
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: .22rem .8rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+}
+.tag--solid { --tag-bg: var(--ink); --tag-fg: var(--pollito-500); border-color: var(--ink); }
+.tag--hand {
+  --tag-bg: var(--rana-500);
+  font-family: var(--font-hand);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-hand-l);
+  border: 0;
+  border-radius: .45rem;
+  padding: .05em .5em;
+  rotate: -2deg;
+}
+.tag-list { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+
+/* Antetítulo: etiqueta sólida + texto a mano */
+.kicker {
+  font-family: var(--font-hand);
+  font-size: var(--fs-hand-l);
+  line-height: var(--lh-tight);
+  margin: 0 0 var(--space-3);
+  color: var(--on-surface);
+}
+.kicker .tag { font-size: inherit; font-weight: var(--fw-regular); rotate: -3deg; border-radius: .4em; padding: .02em .45em; }
+
+/* ── Sticker ───────────────────────────────────────────────────────────
+   Insignia redonda a mano. --burst: estallido de precio. */
+.sticker {
+  display: grid; place-items: center;
+  width: var(--sticker-size, 6.2rem); aspect-ratio: 1;
+  padding: var(--space-2);
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  line-height: 1.05;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  rotate: var(--sticker-rotate, 10deg);
+}
+.sticker--burst {
+  position: relative;
+  border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0;
+  width: var(--sticker-size, 9.5rem);
+}
+.sticker--burst > svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  color: var(--pollito-500);
+  filter: drop-shadow(5px 5px 0 var(--ink));
+}
+.sticker--burst > span { position: relative; rotate: -10deg; }
+.sticker--burst small { display: block; font-size: 1.05rem; }
+.sticker--burst b { font-family: var(--font-display); font-weight: var(--fw-regular); font-size: 1.35rem; white-space: nowrap; }
+
+/* ── Tarjeta ───────────────────────────────────────────────────────────
+   Panel elevado con esquina mordida y doble sombra de color. */
+.card {
+  --card-accent: var(--pollito-500);
+  padding: var(--space-5);
+  background: var(--bg-raised);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: 6px 6px 0 var(--card-accent), 6px 6px 0 var(--border-w) var(--ink);
+}
+
+/* ── Nota (paso, tip) ──────────────────────────────────────────────── */
+.note {
+  --note-bg: var(--pollito-500);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  background: var(--note-bg);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius-note);
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--dur) var(--ease-spring);
+}
+.note:hover { transform: translateY(-8px) rotate(0deg) !important; }
+.note__num {
+  display: block;
+  font-family: var(--font-display); font-size: 4rem; line-height: 1;
+  color: var(--paper);
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--ink);
+}
+
+/* ── Ficha de producto ─────────────────────────────────────────────────
+   Composición escenario + info. Colores por producto vía --main/--accent
+   (vienen del catálogo). Se alterna lado y forma del blob por posición. */
+.specimen {
+  --main: var(--pollito-500);
+  --accent: var(--rana-500);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.specimen > * { min-width: 0; }
+.specimen:nth-child(even) .specimen__stage { order: 2; }
+.specimen__stage {
+  position: relative;
+  aspect-ratio: 1 / 1.02;
+  display: grid;
+  place-items: start center;
+  isolation: isolate;
+}
+.specimen__blob {
+  --tex: var(--main);
+  --pipe-w: 13px;
+  position: absolute; inset: 7% 5% 5%;
+  z-index: -2;
+  border-radius: var(--radius-blob-1);
+  rotate: -4deg;
+  transition: border-radius 1.2s var(--ease-out), rotate 1.2s var(--ease-out);
+}
+/* El marco usa el color de acento del producto */
+.specimen__blob { --frame: var(--accent); --frame-light: color-mix(in oklab, var(--accent), white 45%); }
+.specimen:nth-child(3n+2) .specimen__blob { border-radius: var(--radius-blob-2); rotate: 5deg; }
+.specimen:nth-child(3n) .specimen__blob { border-radius: var(--radius-blob-3); rotate: -8deg; }
+.specimen:hover .specimen__blob { border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%; rotate: 2deg; }
+.specimen__hook { position: absolute; top: 0; left: 50%; translate: -50% 0; width: 46%; height: 60px; z-index: 1; }
+.specimen__stage .hanger { position: relative; top: 34px; translate: none; width: min(62%, 330px); }
+.specimen__stage .sticker { position: absolute; right: 2%; top: 12%; z-index: var(--z-raised); }
+.specimen:nth-child(even) .specimen__stage .sticker { right: auto; left: 2%; --sticker-rotate: -10deg; }
+.specimen__num { margin: 0; color: var(--link); }
+.specimen__name { color: var(--main); margin: var(--space-1) 0 var(--space-3); --outline-w: 3px; text-shadow: 6px 6px 0 var(--ink); }
+.specimen__name.t-display-l { font-size: clamp(3rem, 6.5vw, 5.6rem); }
+.specimen__desc { max-width: 30rem; margin: var(--space-4) 0 var(--space-4); }
+.specimen .tag--hand { --tag-bg: var(--accent); }
+.specimen .tag-list { margin-bottom: var(--space-5); }
+
+.buy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); max-width: 34rem; --card-accent: var(--main); }
+.buy__price { margin: 0; line-height: 1; }
+.buy__price b { font-family: var(--font-display); font-weight: var(--fw-regular); font-size: 2.2rem; }
+.buy__price small { font-family: var(--font-hand); font-size: 1.1rem; margin-left: .2rem; }
+.buy__order { flex: 1 1 14rem; white-space: nowrap; }
+.buy__bag { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); width: 100%; padding-top: var(--space-3); border-top: 2px dashed rgb(42 10 31 / .25); }
+.buy__bag .btn { flex: 1 1 auto; }
+
+/* Selector de vistas (frente / lado / espalda) */
+.views { position: absolute; bottom: 0; left: 50%; translate: -50% 40%; display: flex; gap: var(--space-2); z-index: 3; }
+.view-btn {
+  position: relative;
+  width: 4.2rem; aspect-ratio: 1; padding: .3rem;
+  border: var(--border); border-radius: 50%;
+  background: var(--paper); cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur) var(--ease-spring), background-color var(--dur-fast);
+}
+.view-btn img { width: 100%; height: 100%; object-fit: contain; }
+.view-btn span {
+  position: absolute; bottom: -1.6rem; left: 50%; translate: -50% 0;
+  font-family: var(--font-hand); font-size: 1rem; white-space: nowrap;
+  opacity: 0; transition: opacity var(--dur-fast);
+}
+.view-btn:hover { transform: translateY(-4px) rotate(-6deg); }
+.view-btn:hover span, .view-btn[aria-pressed='true'] span { opacity: 1; }
+.view-btn[aria-pressed='true'] { background: var(--accent); transform: scale(1.08); }
+
+/* ── Llavero colgante (se columpia con js/lib/swing.js) ───────────── */
+.hanger {
+  position: absolute;
+  width: clamp(150px, 18vw, 260px);
+  transform-origin: 50% 2%;
+  translate: -50% 0;
+  will-change: transform;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.hanger img {
+  width: 100%; height: auto;
+  filter: var(--shadow-photo);
+  user-select: none; -webkit-user-drag: none; pointer-events: none;
+}
+.hanger.is-flipping img { animation: flip .5s var(--ease-out); }
+@keyframes flip { 50% { transform: rotateY(90deg) scale(.95); } }
+
+/* ── Navegación ────────────────────────────────────────────────────── */
+.nav {
+  position: fixed; top: var(--space-4); left: 50%; z-index: var(--z-nav);
+  translate: -50% 0;
+  width: min(var(--content-max), calc(100% - 1.5rem));
+  display: flex; align-items: center; gap: var(--space-4);
+  padding: .45rem .5rem .45rem 1.2rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+/* Logo provisional (sin nombre de marca): flor de limpiapipas + descripción */
+.nav__logo { margin-right: auto; text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+.nav__logo-mark { width: 38px; height: 38px; flex: none; transition: rotate var(--dur-slow) var(--ease-spring); }
+.nav__logo:hover .nav__logo-mark { rotate: 72deg; }
+.nav__logo-text {
+  display: grid;
+  font-family: var(--font-display); font-size: 1.3rem; line-height: .95;
+  color: var(--fucsia-500);
+  -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill;
+}
+.nav__logo-text small {
+  font-family: var(--font-hand); font-size: .92rem; line-height: 1;
+  color: var(--ink); -webkit-text-stroke: 0;
+}
+.nav__links { display: flex; gap: var(--space-1); }
+.nav__link {
+  padding: .45rem .9rem; border-radius: var(--radius-pill);
+  font-weight: var(--fw-bold); text-decoration: none;
+  transition: background-color var(--dur-fast), transform var(--dur-fast) var(--ease-spring);
+}
+.nav__link:hover { background: var(--pollito-500); transform: rotate(-3deg); }
+.nav__bag {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: .5rem .6rem .5rem 1rem;
+  border: var(--border); border-radius: var(--radius-pill);
+  background: var(--rana-500); color: var(--ink);
+  font-weight: var(--fw-black); cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+.nav__bag svg { width: 1.4rem; height: 1.4rem; fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.nav__bag:hover { transform: rotate(3deg) scale(1.04); }
+.nav__count {
+  min-width: 1.75rem; height: 1.75rem; padding: 0 .35rem;
+  display: grid; place-items: center; border-radius: var(--radius-pill);
+  background: var(--ink); color: var(--pollito-500); font-size: var(--fs-small);
+}
+.nav__bag.is-bumping { animation: bump .6s var(--ease-spring); }
+.nav__bag.is-bumping .nav__count { animation: count-pop .6s var(--ease-spring); }
+@keyframes count-pop { 40% { scale: 1.6; background: var(--fucsia-500); color: var(--paper); } }
+@keyframes bump { 30% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(.95) rotate(4deg); } }
+
+/* ── Elementos flotantes (decoración) ─────────────────────────────────
+   <span class="float float--spin"><svg class="pc tx-pollito"><use href="#pc-flower"/></svg></span>
+   Siempre aria-hidden y fuera del flujo. */
+/* Se anima un <span> que envuelve al <svg>: así la animación corre en la GPU
+   (Chrome no compone animaciones aplicadas directamente a un <svg>). */
+.float { position: absolute; display: block; line-height: 0; pointer-events: none; }
+.float--spin { animation: float-spin 24s linear infinite; }
+.float--spin-rev { animation: float-spin 20s linear infinite reverse; }
+.float--bob { animation: float-bob 5.5s ease-in-out infinite; }
+.float--twinkle { animation: float-twinkle 3.2s ease-in-out infinite; }
+.float--sway { animation: float-sway 6s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes float-spin { to { rotate: 360deg; } }
+@keyframes float-bob { 50% { translate: 0 -14px; rotate: -8deg; } }
+@keyframes float-twinkle { 50% { scale: .78; rotate: 18deg; } }
+@keyframes float-sway { 50% { rotate: 8deg; } }
+
+/* ── Cinta (marquesina) ────────────────────────────────────────────── */
+.ribbon {
+  position: relative; z-index: 3;
+  margin: -2.2rem -2rem 0;
+  background: var(--pollito-500);
+  color: var(--ink);
+  border-block: 4px solid var(--ink);
+  box-shadow: 0 8px 0 var(--uva-500);
+  rotate: -2deg;
+  overflow: hidden;
+}
+.ribbon__track {
+  display: flex; align-items: center; gap: 1.4rem;
+  width: max-content;
+  padding: .9rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.7rem);
+  text-transform: lowercase;
+  white-space: nowrap;
+  animation: marquee 32s linear infinite;
+}
+.ribbon__track .pc { --pc-size: 1.6em; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ── Campos de formulario ──────────────────────────────────────────── */
+.field { position: relative; display: grid; gap: .35rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.field__label { padding: 0; font-weight: var(--fw-black); font-size: .95rem; }
+.field__label b { color: var(--link); }
+.field__hint { justify-self: end; font-size: var(--fs-micro); color: var(--ink-soft); }
+.field input, .field textarea {
+  width: 100%;
+  padding: .75rem .95rem;
+  border: var(--border);
+  border-radius: var(--radius-field);
+  background: var(--bg-field);
+  color: var(--ink);
+  transition: box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--ink-soft); opacity: .85; }
+.field textarea { resize: vertical; min-height: 3.2rem; }
+.field input:focus, .field textarea:focus { outline: none; box-shadow: 4px 4px 0 var(--uva-500); transform: translate(-2px, -2px); }
+.field [aria-invalid='true'] { border-color: var(--danger-line); background: var(--danger-bg); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+
+.form-error {
+  margin: 0; padding: .6rem .9rem;
+  background: var(--danger-bg); color: var(--danger-ink);
+  border: 2px solid var(--danger-line); border-radius: 12px;
+  font-weight: var(--fw-bold);
+}
+
+/* Muestras de color (casilla + pompón) */
+.swatches { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-1); }
+.swatch { position: relative; }
+.swatch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.swatch label {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .28rem .75rem .28rem .3rem;
+  border: 2px solid var(--ink); border-radius: var(--radius-pill);
+  background: var(--bg-field); color: var(--ink);
+  font-size: .88rem; font-weight: var(--fw-bold);
+  transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-fast);
+}
+.swatch label::before {
+  content: ''; width: 1.35rem; height: 1.35rem; border-radius: 50%;
+  background: var(--c); border: 2px solid var(--ink);
+  filter: url(#pc-fuzz-css);
+}
+.swatch input:checked + label { background: var(--pollito-500); transform: rotate(-4deg) scale(1.06); box-shadow: 2px 2px 0 var(--ink); }
+.swatch input:focus-visible + label { outline: 3px dashed var(--uva-500); outline-offset: 3px; }
+
+/* Contador */
+.stepper {
+  display: inline-flex; align-items: center;
+  border: var(--border); border-radius: var(--radius-pill);
+  background: var(--algodon-100); color: var(--ink);
+  overflow: hidden;
+}
+.stepper button {
+  width: 2.5rem; height: 2.5rem; border: 0; background: transparent;
+  font-size: 1.3rem; font-weight: var(--fw-black); cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+.stepper button:hover { background: var(--pollito-500); }
+.stepper output { min-width: 2.2rem; text-align: center; font-weight: var(--fw-black); font-size: 1.1rem; }
+.stepper--sm button { width: 2rem; height: 2rem; font-size: 1.1rem; }
+
+/* ── Aviso flotante ────────────────────────────────────────────────── */
+.toast {
+  position: fixed; left: 50%; bottom: var(--space-5); z-index: var(--z-toast);
+  max-width: calc(100% - 2rem);
+  padding: .8rem 1.3rem;
+  background: var(--ink); color: var(--pollito-500);
+  border-radius: var(--radius-pill);
+  font-weight: var(--fw-black);
+  box-shadow: 4px 4px 0 var(--fucsia-500);
+  translate: -50% 160%;
+  opacity: 0; visibility: hidden;
+  pointer-events: none;
+  transition: translate .45s var(--ease-spring), opacity .3s, visibility 0s .45s;
+}
+.toast.is-on { translate: -50% 0; opacity: 1; visibility: visible; transition-delay: 0s; }
+
+/* ── Panel lateral (bolsita) ───────────────────────────────────────── */
+.drawer {
+  margin: 0 0 0 auto;
+  width: min(440px, 100vw); max-width: 100vw;
+  height: 100dvh; max-height: 100dvh;
+  padding: 0; border: 0; border-left: 4px solid var(--ink);
+  background: var(--bg-page); color: var(--ink);
+  overflow: hidden;
+}
+.drawer[open] { animation: drawer-in .45s var(--ease-out); }
+.drawer::backdrop { background: rgb(42 10 31 / .55); backdrop-filter: blur(3px); }
+@keyframes drawer-in { from { translate: 100% 0; } }
+
+@media (max-width: 960px) {
+  .specimen { grid-template-columns: 1fr; }
+  .specimen:nth-child(even) .specimen__stage { order: 0; }
+  .specimen__stage { max-width: 520px; width: 100%; margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .nav { top: .6rem; padding-left: 1rem; }
+  .nav__links { display: none; }
+  .nav__bag-label { display: none; }
+  .field-row { grid-template-columns: 1fr; }
+  .card { box-shadow: 4px 4px 0 var(--card-accent), 4px 4px 0 var(--border-w) var(--ink); }
+  .view-btn { width: 3.5rem; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Fase 4 — componentes de la experiencia principal
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Navegación: estados ───────────────────────────────────────────── */
+.nav { transition: padding var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), top var(--dur) var(--ease-out); }
+.nav.is-scrolled { top: var(--space-2); box-shadow: var(--shadow-md); }
+.nav__link[aria-current] {
+  background: var(--pollito-500);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.nav__burger {
+  display: none;
+  place-items: center;
+  width: 3rem; height: 3rem;
+  padding: .35rem;
+  border: var(--border); border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+  transition: transform var(--dur) var(--ease-spring);
+}
+.nav__burger svg { width: 100%; height: 100%; }
+.nav__burger:hover { transform: rotate(-8deg) scale(1.06); }
+
+/* ── Menú móvil (pantalla completa) ────────────────────────────────── */
+.menu {
+  width: 100vw; max-width: 100vw;
+  height: 100dvh; max-height: 100dvh;
+  margin: 0; padding: 0; border: 0;
+  background: var(--surface);
+  color: var(--on-surface);
+  overflow: hidden;
+}
+.menu::backdrop { background: rgb(42 10 31 / .5); }
+.menu[open] { animation: menu-in .45s var(--ease-out); }
+@keyframes menu-in { from { clip-path: circle(0% at calc(100% - 3rem) 2.5rem); } to { clip-path: circle(150% at calc(100% - 3rem) 2.5rem); } }
+.menu__inner {
+  position: relative; height: 100%;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--space-6);
+  padding: var(--space-8) var(--space-5);
+}
+.menu__close { position: absolute; top: var(--space-4); right: var(--space-4); }
+.menu__links { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.menu__links a {
+  display: inline-flex; align-items: baseline; gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: min(8.6vw, 4.2rem);
+  line-height: 1.05;
+  color: var(--paper);
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--ink);
+  text-decoration: none;
+}
+.menu__links a .t-hand { -webkit-text-stroke: 0; text-shadow: none; color: var(--ink); font-size: 1.3rem; }
+.menu__links a[aria-current] { color: var(--pollito-500); }
+.menu__links li { rotate: var(--r, -2deg); }
+.menu__links li:nth-child(even) { --r: 2deg; margin-left: var(--space-5); }
+.menu[open] .menu__links li { animation: menu-link .55s var(--ease-spring) both; }
+.menu[open] .menu__links li:nth-child(2) { animation-delay: .06s; }
+.menu[open] .menu__links li:nth-child(3) { animation-delay: .12s; }
+.menu[open] .menu__links li:nth-child(4) { animation-delay: .18s; }
+@keyframes menu-link { from { opacity: 0; translate: 40px 0; } }
+.menu__deco-1 { --pc-size: 120px; right: -20px; top: 18%; }
+.menu__deco-2 { --pc-size: 80px; right: 12%; bottom: 10%; }
+.menu__deco-3 { --pc-size: 60px; left: 55%; top: 8%; }
+
+/* ── Llavero que cuelga del techo (hero) ───────────────────────────── */
+.drop {
+  position: absolute; top: 0; left: var(--x, 50%);
+  z-index: var(--z, 2);
+  width: var(--w, 220px);
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  will-change: transform;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.drop__inner { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
+
+/* Vaivén de reposo de los llaveros: en la GPU, sin JavaScript.
+   Amplitud y ritmo por llavero vienen de js/lib/swing.js (--sway, --sway-dur). */
+@keyframes sway {
+  from { rotate: calc(var(--sway, 2.5deg) * -1); }
+  to { rotate: var(--sway, 2.5deg); }
+}
+.hanger img { transform-origin: 50% 2%; animation: sway var(--sway-dur, 3.6s) ease-in-out infinite alternate; }
+.drop__string { display: block; width: 30px; height: var(--len, 200px); margin-bottom: -6px; overflow: visible; }
+.drop img {
+  width: 100%; height: auto;
+  filter: var(--shadow-photo);
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+
+/* ── Parallax por capas (variables --px/--py desde js/components/hero.js) ── */
+.depth-1 { --depth: 10; }
+.depth-2 { --depth: 20; }
+.depth-3 { --depth: 34; }
+[class*='depth-'] {
+  transform: translate3d(calc(var(--px, 0) * var(--depth) * -1px), calc(var(--py, 0) * var(--depth) * -1px), 0);
+  transition: transform .8s var(--ease-out);
+}
+
+/* ── Logotipo por letras (pie) ─────────────────────────────────────── */
+.wordmark__letter {
+  display: inline-block;
+  color: var(--tex);
+  -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill;
+  text-shadow: 6px 6px 0 var(--ink), 12px 12px 0 var(--fucsia-500);
+  rotate: var(--turn, 0deg);
+  filter: url(#pc-fuzz-css);
+  transition: rotate var(--dur) var(--ease-spring), translate var(--dur) var(--ease-spring);
+}
+.wordmark__letter:hover { rotate: calc(var(--turn) * -1.6); translate: 0 -12px; }
+
+@media (max-width: 900px) {
+  .nav__links { display: none; }
+  .nav__burger { display: grid; }
+}
+@media (min-width: 901px) {
+  .menu { display: none; }
+}
+
+/* Enlaces de WhatsApp aún sin cargar (o si la API no respondió): no se pueden tocar */
+a.btn[href='#'][data-contact-link],
+a.btn[href='#'][data-quote-link] { pointer-events: none; opacity: .55; }
+
+@media (max-width: 380px) {
+  .buy__order { white-space: normal; }
+}

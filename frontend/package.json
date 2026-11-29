@@ -1,0 +1,11 @@
+{
+  "name": "pompi-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio estático y sistema de diseño (sin dependencias ni compilación)",
+  "type": "module",
+  "scripts": {
+    "build:assets": "node tools/build-assets.mjs",
+    "check:contrast": "node tools/check-contrast.mjs"
+  }
+}

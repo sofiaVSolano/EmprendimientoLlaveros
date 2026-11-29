@@ -1,0 +1,527 @@
+/* ==========================================================================
+   CUENTA — «Entra para diseñar con IA», con Pompi
+   Pompi es un llavero de pompón que cuelga de un aro y reacciona al
+   formulario (js/components/account.js cambia data-mood y --lx/--ly).
+   ========================================================================== */
+
+/* ── Ventana ──────────────────────────────────────────────────────────── */
+.auth {
+  width: min(980px, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 4px solid var(--ink);
+  border-radius: 34px 34px 34px 10px;
+  background: var(--bg-raised);
+  color: var(--ink);
+  box-shadow: 12px 12px 0 var(--fucsia-500);
+  overflow: hidden;
+}
+.auth[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  animation: auth-in .55s var(--ease-spring);
+}
+.auth::backdrop { background: rgb(42 10 31 / .6); backdrop-filter: blur(4px); }
+@keyframes auth-in { from { opacity: 0; scale: .88; rotate: -2deg; } }
+
+/* ── Escena (ciruela con felpa) ───────────────────────────────────────── */
+.auth__scene {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  min-height: 600px;
+  padding: 0 var(--space-5) var(--space-6);
+  background: var(--surface);
+  color: var(--on-surface);
+  border-right: 4px solid var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* La barra de la que cuelga el aro */
+.auth__scene::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 14px;
+  background: repeating-linear-gradient(90deg, var(--pollito-500) 0 18px, var(--pollito-600) 18px 36px);
+  border-bottom: 3px solid var(--ink);
+  z-index: 1;
+}
+.auth__d1 { --pc-size: 92px; left: -18px; bottom: 16%; }
+.auth__d2 { --pc-size: 48px; right: 9%; top: 12%; }
+.auth__d3 { --pc-size: 58px; right: 5%; bottom: 8%; }
+
+.auth__say {
+  position: relative;
+  max-width: 19rem;
+  margin: var(--space-4) 0 0;
+  padding: .7rem 1.1rem;
+  background: var(--paper); color: var(--ink);
+  border: var(--border); border-radius: 22px 22px 22px 6px;
+  box-shadow: 4px 4px 0 var(--fucsia-500);
+  font-family: var(--font-hand); font-size: 1.45rem; line-height: 1.15;
+  text-align: center;
+  rotate: -2deg;
+}
+/* Colita del globo, hacia Pompi */
+.auth__say::before {
+  content: ''; position: absolute; left: 50%; top: -13px;
+  width: 20px; height: 20px; translate: -50% 0; rotate: 45deg;
+  background: var(--paper);
+  border-left: var(--border); border-top: var(--border);
+  border-top-left-radius: 4px;
+}
+.auth__say.is-in { animation: say-in .42s var(--ease-spring); }
+@keyframes say-in { from { opacity: 0; scale: .7; translate: 0 10px; } }
+.auth__brand { margin: auto 0 0; padding-top: var(--space-4); color: var(--on-surface-soft); font-size: 1.2rem; }
+
+/* ── Pompi ────────────────────────────────────────────────────────────── */
+.buddy {
+  --w: 260px;
+  --lx: 0; --ly: 0;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  margin-top: -6px;
+  transform-origin: 50% 1.2rem;
+  animation: sway 3.8s ease-in-out infinite alternate;
+  --sway: 3deg;
+  z-index: 2;
+}
+.auth[open] .buddy { animation: buddy-drop 1.1s var(--ease-spring) both, sway 3.8s ease-in-out 1.1s infinite alternate; }
+@keyframes buddy-drop { from { translate: 0 -110%; } }
+
+/* Aro metálico */
+.buddy__ring {
+  position: relative; z-index: 2;
+  width: 3rem; aspect-ratio: 1;
+  border-radius: 50%;
+  border: 6px solid #C9C9D6;
+  box-shadow: inset 0 0 0 2px #fff, 0 0 0 2.5px var(--ink), inset 0 0 0 4.5px var(--ink);
+}
+.buddy__swing { transform-origin: 50% 0; margin-top: -10px; }
+.buddy__body {
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 1.34);
+  transform-origin: 50% 0;
+}
+.buddy__chain {
+  position: absolute; left: 50%; top: 0;
+  width: 22px; height: calc(var(--w) * .42);
+  translate: -50% 0;
+  fill: none; stroke: #C9C9D6; stroke-width: 4;
+  filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(1.5px 1.5px 0 var(--ink));
+}
+.buddy__antennae {
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: calc(var(--w) * .45);
+  transform-origin: 50% 100%;
+  transition: rotate var(--dur) var(--ease-spring), scale var(--dur) var(--ease-spring);
+}
+.buddy__pom {
+  position: absolute;
+  width: calc(var(--w) * .14); aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pollito-500);
+  border: 3px solid var(--ink);
+  filter: url(#pc-fuzz-css);
+  translate: -50% -50%;
+  transition: translate var(--dur) var(--ease-spring);
+}
+.buddy__pom--l { left: 18%; top: calc(var(--w) * .13); }
+.buddy__pom--r { left: 82%; top: calc(var(--w) * .13); }
+
+.buddy__ball {
+  position: absolute; left: 0; top: calc(var(--w) * .34);
+  width: var(--w); height: var(--w);
+}
+.buddy__fringe { fill: currentColor; opacity: .55; filter: url(#pc-fringe); }
+.buddy__core { fill: currentColor; stroke: var(--ink); stroke-width: 4; filter: url(#pc-fuzz); }
+
+.buddy__cheek {
+  position: absolute; top: calc(var(--w) * .92);
+  width: calc(var(--w) * .13); height: calc(var(--w) * .075);
+  border-radius: 50%;
+  background: var(--fucsia-300);
+  opacity: .9;
+  translate: -50% 0;
+  transition: scale var(--dur) var(--ease-spring), background-color var(--dur);
+}
+.buddy__cheek--l { left: 27%; }
+.buddy__cheek--r { left: 73%; }
+
+/* Ojos saltones: la pupila sigue --lx/--ly */
+.buddy__eyes {
+  position: absolute; left: 50%; top: calc(var(--w) * .8);
+  display: flex; gap: calc(var(--w) * .06);
+  translate: -50% -50%;
+  transition: translate .3s var(--ease-out);
+}
+.buddy__eye {
+  position: relative;
+  display: grid; place-items: center;
+  width: calc(var(--w) * .21); aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--ink);
+  transition: scale .14s var(--ease-out);
+}
+.buddy__eye i {
+  width: 48%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff 0 18%, var(--ink) 21%);
+  translate: calc(var(--lx) * 9px) calc(var(--ly) * 8px);
+  transition: translate .12s var(--ease-out), scale .2s var(--ease-spring);
+}
+.buddy.is-blink .buddy__eye { scale: 1 .1; }
+
+.buddy__mouth {
+  position: absolute; left: 50%; top: calc(var(--w) * .98);
+  width: calc(var(--w) * .26);
+  translate: -50% 0;
+  overflow: visible;
+}
+.buddy__mouth path {
+  fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; scale: .6; transform-origin: 50% 50%;
+  transition: opacity .15s, scale .3s var(--ease-spring);
+}
+.buddy__mouth .m-grin, .buddy__mouth .m-o { fill: var(--ciruela-800); }
+
+/* Brazos de limpiapipas (giran desde el hombro) */
+.buddy__arm {
+  position: absolute;
+  width: calc(var(--w) * .42); height: calc(var(--w) * .42);
+  top: calc(var(--w) * .834);
+  transition: rotate .5s var(--ease-spring);
+  overflow: visible;
+}
+.buddy__arm--l { left: calc(var(--w) * -.263); transform-origin: 88.9% 13.3%; }
+.buddy__arm--r { right: calc(var(--w) * -.263); transform-origin: 11.1% 13.3%; }
+.buddy__hand { fill: var(--pollito-300); stroke: var(--ink); stroke-width: 3; filter: url(#pc-fuzz); }
+
+/* ── Estados de ánimo ─────────────────────────────────────────────────── */
+.buddy[data-mood='idle'] .m-smile,
+.buddy[data-mood='shy'] .m-flat,
+.buddy[data-mood='cover'] .m-smile,
+.buddy[data-mood='curious'] .m-o,
+.buddy[data-mood='happy'] .m-grin,
+.buddy[data-mood='go'] .m-grin,
+.buddy[data-mood='party'] .m-grin,
+.buddy[data-mood='sad'] .m-sad { opacity: 1; scale: 1; }
+
+/* Curioso: ojos más grandes */
+.buddy[data-mood='curious'] .buddy__eye { scale: 1.12; }
+.buddy[data-mood='curious'] .buddy__antennae { scale: 1 1.06; }
+
+/* Feliz: cachetes encendidos y antenas arriba */
+:is(.buddy[data-mood='happy'], .buddy[data-mood='party']) .buddy__cheek { scale: 1.3; background: var(--pollito-500); }
+:is(.buddy[data-mood='happy'], .buddy[data-mood='party']) .buddy__eye i { scale: 1.15; }
+
+/* Tímido: cierra los ojos y mira hacia otro lado */
+.buddy[data-mood='shy'] .buddy__eye { scale: 1 .1; }
+.buddy[data-mood='shy'] .buddy__eyes { translate: calc(-50% - 16px) calc(-50% - 6px); }
+.buddy[data-mood='shy'] .buddy__body { rotate: -5deg; }
+
+/* Se tapa los ojos con los brazos */
+.buddy[data-mood='cover'] .buddy__arm--l { rotate: 198deg; }
+.buddy[data-mood='cover'] .buddy__arm--r { rotate: -198deg; }
+.buddy[data-mood='cover'] .buddy__eye { scale: 1 .1; }
+
+/* ¡A celebrar! Brazos arriba */
+.buddy[data-mood='party'] .buddy__arm--l { rotate: 86deg; }
+.buddy[data-mood='party'] .buddy__arm--r { rotate: -86deg; }
+.buddy[data-mood='go'] .buddy__arm--l { rotate: 40deg; }
+.buddy[data-mood='go'] .buddy__arm--r { rotate: -40deg; }
+
+/* Triste: antenas caídas */
+.buddy[data-mood='sad'] .buddy__antennae { rotate: 0deg; scale: 1 .82; }
+.buddy[data-mood='sad'] .buddy__pom--l { translate: -30% -10%; }
+.buddy[data-mood='sad'] .buddy__pom--r { translate: -70% -10%; }
+.buddy[data-mood='sad'] .buddy__eye i { translate: 0 6px; }
+.buddy__body { transition: rotate .5s var(--ease-spring); }
+
+/* Pompones de celebración */
+.auth__pom {
+  position: absolute; z-index: 3;
+  width: var(--s); height: var(--s);
+  border-radius: 50%;
+  /* Sin filtro SVG: son muchos y se mueven; el volumen sale de un degradado */
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / .55) 0 18%, transparent 46%), var(--c);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ── Panel del formulario ─────────────────────────────────────────────── */
+.auth__panel {
+  position: relative;
+  display: flex; flex-direction: column; gap: var(--space-4);
+  padding: var(--space-7) clamp(1.3rem, 4vw, 3rem) var(--space-6);
+  overflow-y: auto;
+  background:
+    repeating-linear-gradient(transparent 0 33px, rgb(123 61 255 / .1) 33px 35px),
+    var(--paper);
+}
+.auth__close { position: absolute; top: var(--space-4); right: var(--space-4); }
+.auth__panel .kicker { margin: 0; color: var(--link); }
+.auth__title { margin: 0; line-height: .95; }
+.auth__lead { margin: 0; color: var(--ink-soft); max-width: 30rem; }
+.auth__lead b { color: var(--ink); }
+
+/* Pestañas con píldora que se desliza */
+.auth__tabs {
+  position: relative;
+  display: grid; grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border: var(--border); border-radius: var(--radius-pill);
+  background: var(--algodon-100);
+}
+.auth__tab-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 4px;
+  width: calc(50% - 4px);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--pollito-500);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: translate .45s var(--ease-spring), rotate .45s var(--ease-spring);
+  rotate: -1.5deg;
+}
+.auth__tabs[data-mode='login'] .auth__tab-pill { translate: 100% 0; rotate: 1.5deg; }
+.auth__tabs button {
+  position: relative; z-index: 1;
+  min-height: 2.75rem;
+  border: 0; background: none; color: var(--ink);
+  font-weight: var(--fw-black); font-size: 1rem;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+}
+.auth__tabs button[aria-pressed='false'] { color: var(--ink-soft); }
+.auth__tabs button:focus-visible { outline: 3px dashed var(--uva-500); outline-offset: 2px; }
+
+.auth__form { display: grid; gap: var(--space-4); }
+.auth__pass { position: relative; }
+.auth__pass input { padding-right: 3.4rem; }
+/* Edge trae su propio ojo para la contraseña: se usa solo el nuestro (Pompi reacciona a él) */
+.auth__pass input::-ms-reveal, .auth__pass input::-ms-clear { display: none; }
+.auth__peek {
+  position: absolute; right: .45rem; top: 50%; translate: 0 -50%;
+  display: grid; place-items: center;
+  width: 2.5rem; height: 2.5rem;
+  border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), rotate var(--dur) var(--ease-spring);
+}
+.auth__peek:hover { background: var(--pollito-300); rotate: -8deg; }
+.auth__peek:focus-visible { outline: 3px dashed var(--uva-500); }
+.auth__peek svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.auth__peek[aria-pressed='false'] .auth__peek-off { display: none; }
+
+/* Medidor de limpiapipas: cada letra es una vuelta */
+.auth__meter { display: grid; gap: .1rem; margin-top: .2rem; }
+.auth__meter[hidden] { display: none; }
+.auth__meter svg { width: 100%; height: 30px; transition: color .4s; }
+.auth__meter-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset .35s var(--ease-out); }
+.auth__meter-text { font-size: 1.15rem; line-height: 1.1; color: var(--ink-soft); }
+.auth__meter.is-ok .auth__meter-text { color: var(--ink); }
+
+.auth__submit {
+  margin-top: var(--space-2);
+  background: linear-gradient(100deg, var(--pollito-500), var(--fucsia-300), var(--hielo-300), var(--pollito-500));
+  background-size: 300% 100%;
+  animation: ai-btn-shine 6s linear infinite;
+}
+.auth__submit.is-busy { animation: none; cursor: progress; }
+.auth__fine { margin: 0; color: var(--ink-soft); text-align: center; }
+.auth__fine a { color: var(--link); font-weight: var(--fw-bold); }
+
+/* Lo que el modo actual no usa se oculta (gana sobre display: grid/flex) */
+.auth [hidden] { display: none !important; }
+.auth__main { display: grid; gap: var(--space-4); }
+.auth__title:focus { outline: none; }
+
+/* Continuar con Google */
+.auth__google { gap: .7rem; }
+.auth__google svg { width: 1.4em; height: 1.4em; }
+.auth__social { display: grid; gap: var(--space-4); }
+.auth__or {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin: 0;
+  font-family: var(--font-hand); font-size: 1.15rem; color: var(--ink-soft);
+}
+.auth__or::before, .auth__or::after { content: ''; flex: 1; border-top: 2px dashed rgb(42 10 31 / .25); }
+
+/* Enlaces de texto (olvidé mi contraseña, volver, reenviar) */
+.auth__links { display: flex; justify-content: center; margin: 0; }
+.auth__link {
+  padding: .3rem .4rem;
+  border: 0; background: none;
+  color: var(--link);
+  font-weight: var(--fw-bold); font-size: var(--fs-small);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;
+  cursor: pointer;
+}
+.auth__link:hover { color: var(--ink); text-decoration-color: var(--fucsia-500); }
+.auth__link:focus-visible { outline: 3px dashed var(--uva-500); outline-offset: 2px; border-radius: 6px; }
+.auth__link--strong { justify-self: start; font-size: .95rem; }
+
+/* Revisa tu correo / bienvenida */
+.auth__sent { display: grid; gap: var(--space-4); justify-items: center; text-align: center; }
+.auth__sent .btn { width: 100%; }
+.auth__sent-text { margin: 0; font-size: var(--fs-lead); max-width: 26rem; }
+.auth__sent-text b { overflow-wrap: anywhere; }
+.auth__tip { margin: 0; font-size: 1.2rem; color: var(--ink-soft); }
+/* Sobre de papel con corazón, que entra volando */
+.auth__envelope {
+  position: relative;
+  width: 7.5rem; aspect-ratio: 1.45;
+  margin-top: var(--space-2);
+  background: var(--paper);
+  border: var(--border); border-radius: 10px;
+  box-shadow: 5px 5px 0 var(--fucsia-500);
+  overflow: hidden;
+  rotate: -4deg;
+  animation: envelope-in .7s var(--ease-spring);
+}
+.auth__envelope-flap {
+  position: absolute; left: 50%; top: -58%;
+  width: 72%; aspect-ratio: 1;
+  translate: -50% 0; rotate: 45deg;
+  background: var(--pollito-500);
+  border: var(--border);
+}
+.auth__envelope-heart {
+  position: absolute; left: 50%; top: 52%; translate: -50% -50%;
+  font-size: 1.7rem; line-height: 1; color: var(--fucsia-500);
+  -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill;
+  animation: float-twinkle 2.4s ease-in-out infinite;
+}
+.auth__sent[data-kind='welcome'] .auth__envelope,
+.auth__sent[data-kind='google'] .auth__envelope { background: var(--rana-300); }
+@keyframes envelope-in { from { translate: 60px -40px; rotate: 18deg; opacity: 0; } }
+
+/* ── Botón de cuenta en la barra ──────────────────────────────────────── */
+.nav__account { position: relative; }
+.nav__account[hidden] { display: none; }
+.nav__user {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 44px;
+  padding: .3rem 1rem .3rem .3rem;
+  border: var(--border); border-radius: var(--radius-pill);
+  background: var(--paper); color: var(--ink);
+  font-weight: var(--fw-black);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-fast);
+}
+.nav__user:hover { background: var(--pollito-300); transform: rotate(-3deg); }
+.nav__user:focus-visible { outline: 3px dashed var(--uva-500); outline-offset: 3px; }
+.nav__user[aria-expanded='true'] { background: var(--pollito-500); }
+/* Avatar: un pompón con la inicial (o la silueta, sin sesión) */
+.nav__avatar {
+  display: grid; place-items: center;
+  width: 2.1rem; height: 2.1rem; flex: none;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--fucsia-300);
+  font-family: var(--font-display); font-size: 1.1rem; line-height: 1;
+  color: var(--ink);
+}
+.nav__avatar svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.nav__account.is-signed-in .nav__avatar {
+  background: var(--pollito-500);
+  box-shadow: inset 0 -3px 0 var(--pollito-600);
+}
+/* Puntico verde: hay sesión */
+.nav__account.is-signed-in .nav__user { position: relative; }
+.nav__account.is-signed-in .nav__user::after {
+  content: ''; position: absolute; left: 1.95rem; top: .15rem;
+  width: .7rem; height: .7rem; border-radius: 50%;
+  background: var(--rana-500); border: 2px solid var(--ink);
+}
+
+.nav__menu {
+  position: absolute; right: 0; top: calc(100% + .8rem);
+  width: min(18rem, calc(100vw - 2rem));
+  display: grid; gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--paper); color: var(--ink);
+  border: var(--border); border-radius: 22px 6px 22px 22px;
+  box-shadow: 6px 6px 0 var(--fucsia-500);
+  transform-origin: 90% 0;
+  animation: pop-menu .35s var(--ease-spring);
+}
+.nav__menu[hidden] { display: none; }
+@keyframes pop-menu { from { opacity: 0; scale: .85; rotate: 2deg; } }
+.nav__menu p { margin: 0; }
+.nav__menu-who { display: grid; font-size: var(--fs-small); color: var(--ink-soft); }
+.nav__menu-who b { color: var(--ink); font-size: 1rem; overflow-wrap: anywhere; }
+.nav__menu-quota {
+  padding: .5rem .7rem;
+  border: 2px dashed rgb(42 10 31 / .3); border-radius: 12px;
+  font-family: var(--font-hand); font-size: 1.1rem; line-height: 1.2;
+}
+
+.nav__account, .nav__avatar, .nav__bag svg { flex-shrink: 0; }
+
+@media (max-width: 640px) {
+  .nav { gap: .45rem; }
+  .nav__logo-text small { white-space: nowrap; }
+  .nav__user { padding: .25rem; }
+  .nav__user-label { display: none; }
+  .nav__account.is-signed-in .nav__user::after { left: 1.75rem; }
+  /* En el celular el menú va de lado a lado, bajo la barra */
+  .nav__menu {
+    position: fixed; left: .75rem; right: .75rem; top: 5rem;
+    width: auto;
+    transform-origin: 70% 0;
+  }
+}
+@media (max-width: 380px) {
+  .nav__logo-text { font-size: 1.1rem; }
+}
+
+/* ── Sesión iniciada (en la hoja de idea) ─────────────────────────────── */
+.ai__who {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem;
+  margin: 0; font-size: var(--fs-small);
+}
+.ai__who[hidden] { display: none; }
+.ai__who b { overflow-wrap: anywhere; }
+.ai__who-dot {
+  width: .7rem; height: .7rem; border-radius: 50%;
+  background: var(--rana-500); border: 2px solid var(--ink);
+}
+.ai__logout {
+  margin-left: auto;
+  padding: .2rem .7rem;
+  border: 2px solid var(--ink); border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink);
+  font-weight: var(--fw-bold); font-size: var(--fs-micro);
+  cursor: pointer;
+}
+.ai__logout:hover { background: var(--pollito-300); }
+
+/* ── Celular: Pompi arriba, formulario abajo ──────────────────────────── */
+@media (max-width: 760px) {
+  .auth {
+    width: 100vw; max-height: 100dvh; height: 100dvh;
+    border: 0; border-radius: 0; box-shadow: none;
+  }
+  .auth[open] { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto; }
+  .auth__scene {
+    min-height: 0;
+    flex-direction: row; align-items: flex-start; justify-content: center; gap: var(--space-3);
+    padding: 0 var(--space-4) var(--space-4);
+    border-right: 0; border-bottom: 4px solid var(--ink);
+  }
+  .buddy { --w: 118px; flex: none; }
+  .auth__say { align-self: center; margin-top: var(--space-6); font-size: 1.2rem; max-width: 12rem; }
+  .auth__say::before { left: -12px; top: 50%; translate: 0 -50%; rotate: -45deg; }
+  .auth__brand { display: none; }
+  .auth__panel { overflow: visible; padding-top: var(--space-5); }
+  .auth__d1 { display: none; }
+  .buddy__eye i { translate: calc(var(--lx) * 5px) calc(var(--ly) * 5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth[open], .auth[open] .buddy, .buddy, .auth__say.is-in, .auth__submit, .auth__envelope, .auth__envelope-heart { animation: none !important; }
+  .buddy__arm, .buddy__body, .buddy__eye, .buddy__eye i, .auth__tab-pill { transition-duration: .01s !important; }
+}
