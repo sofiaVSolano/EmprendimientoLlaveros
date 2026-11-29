@@ -171,13 +171,14 @@ Con «Continuar con Google» mucha gente ni siquiera necesitará correos.
 
 ### Publicar en Vercel (página) + Render (API)
 
+Ya están listos `render.yaml` (raíz) y `frontend/vercel.json`.
+
 - **Vercel reenvía `/api/*`, `/generated/*` y `/media/*` a Render.** Así el navegador ve un solo sitio y las cookies de sesión funcionan. Si la página llamara directo a `onrender.com`, el navegador bloquearía la sesión por ser una cookie de otro sitio.
-- **En Render:**
-  - `NODE_ENV=production`;
-  - `PUBLIC_URL=https://tu-sitio.vercel.app`;
-  - `TRUST_PROXY=2` (Vercel + Render);
-  - las claves de Supabase y de OpenAI.
-- **Ojo:** en el plan gratis de Render el disco se borra en cada reinicio, así que las imágenes de `backend/generated/` se perderían. Lo recomendable es guardarlas en Supabase Storage.
+- **Render** (*New → Blueprint* con este repo; lee `render.yaml`): crea el servicio `pizpireta-api`. En el panel llena `PUBLIC_URL` y `ALLOWED_ORIGINS` (la dirección de Vercel), las claves de Supabase y `GPT_API_KEY`. Si Render le pone otra dirección que no sea `https://pizpireta-api.onrender.com`, cámbiala en `frontend/vercel.json`.
+- **Vercel** (*Add New → Project* con este repo): *Root Directory* = `frontend`, *Framework Preset* = *Other*. No hay nada que compilar.
+- **Imágenes de IA:** en producción se guardan en Supabase Storage (balde público `disenos`, se crea solo) y se borran tras `AI_KEEP_DAYS`. El disco gratis de Render se borra en cada reinicio, por eso no se usa.
+- **Que Render no se duerma:** el plan gratis se apaga tras 15 min sin visitas y tarda ~1 min en despertar. Un monitor gratis (cron-job.org o UptimeRobot) que visite `https://pizpireta-api.onrender.com/api/health` cada 10 min lo mantiene despierto.
+- **Supabase → Authentication → URL Configuration:** *Site URL* = la dirección de Vercel, y en *Redirect URLs* agrega `https://tu-sitio.vercel.app/**`.
 
 ## Agregar un producto nuevo
 

@@ -462,9 +462,19 @@
 .nav__account, .nav__avatar, .nav__bag svg { flex-shrink: 0; }
 
 @media (max-width: 640px) {
-  .nav { gap: .45rem; }
-  .nav__logo-text small { white-space: nowrap; }
-  .nav__user { padding: .25rem; }
+  /* Celular: logo a la izquierda y tres botones del mismo alto (44 px) a la derecha */
+  .nav { gap: .4rem; padding: .35rem .4rem .35rem .8rem; }
+  .nav__logo { gap: .4rem; min-width: 0; }
+  .nav__logo-mark { width: 30px; height: 40px; }
+  .nav__logo-text { font-size: 1.25rem; min-width: 0; }
+  .nav__logo-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .82rem; }
+  .nav__user, .nav__burger { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; flex: none; }
+  .nav__user { padding: 0; }
+  .nav__avatar { width: 2rem; height: 2rem; }
+  .nav__bag { height: 44px; padding: 0 .3rem 0 .7rem; gap: .35rem; flex: none; }
+  .nav__bag svg { width: 1.25rem; height: 1.25rem; }
+  .nav__count { min-width: 1.6rem; height: 1.6rem; }
+  .nav__burger { padding: .45rem; }
   .nav__user-label { display: none; }
   .nav__account.is-signed-in .nav__user::after { left: 1.75rem; }
   /* En el celular el menú va de lado a lado, bajo la barra */
@@ -474,8 +484,12 @@
     transform-origin: 70% 0;
   }
 }
-@media (max-width: 380px) {
-  .nav__logo-text { font-size: 1.1rem; }
+/* Pantallas angostas: el subtítulo no cabe completo; queda solo «Pizpireta» */
+@media (max-width: 420px) {
+  .nav__logo-text small { display: none; }
+}
+@media (max-width: 340px) {
+  .nav__logo-text { font-size: 1.05rem; }
 }
 
 /* ── Sesión iniciada (en la hoja de idea) ─────────────────────────────── */

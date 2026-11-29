@@ -1,0 +1,37 @@
+# Render: la API (y una copia completa del sitio) en el plan gratis.
+# La página pública va en Vercel (frontend/vercel.json), que reenvía /api, /media y /generated aquí.
+services:
+  - type: web
+    name: pizpireta-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Vercel + el proxy de Render: así el límite por IP ve la IP real de cada persona
+      - key: TRUST_PROXY
+        value: "2"
+      # Las imágenes de IA se guardan en Supabase Storage (el disco gratis de Render se borra)
+      - key: AI_IMAGE_STORE
+        value: supabase
+      # Estas se llenan a mano en el panel de Render (no van en GitHub):
+      - key: PUBLIC_URL          # p. ej. https://pizpireta.vercel.app
+        sync: false
+      - key: ALLOWED_ORIGINS     # la misma dirección de Vercel
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: GPT_API_KEY
+        sync: false

@@ -140,7 +140,7 @@ export function createApiRouter({ catalog, aiPreview, accounts, aiPerIpLimit = c
     res.json({ url: buildWhatsappLink(message), message, total, units });
   });
 
-  router.post('/custom-orders', writeLimiter, (req, res) => {
+  router.post('/custom-orders', writeLimiter, async (req, res) => {
     const body = requireObject(req.body);
     const data = {
       idea: cleanText(body.idea, { field: 'idea', max: 800, required: true, multiline: true }),
@@ -161,9 +161,11 @@ export function createApiRouter({ catalog, aiPreview, accounts, aiPerIpLimit = c
       if (!data.baseProduct) throw new ValidationError('Ese diseño no está disponible.', 'baseProductId');
     }
     const previewId = cleanText(body.previewId, { field: 'imagen', max: 40 });
-    const previewPath = previewId ? aiPreview?.findPreview(previewId) : null;
+    const previewPath = previewId ? await aiPreview?.findPreview(previewId) : null;
     if (previewId && !previewPath) throw new ValidationError('La imagen de referencia ya no está disponible.', 'previewId');
-    if (previewPath) data.previewUrl = config.publicUrl ? `${config.publicUrl}${previewPath}` : 'adjunta';
+    // Storage ya da un enlace completo; en disco se arma con PUBLIC_URL.
+    if (/^https:\/\//.test(previewPath ?? '')) data.previewUrl = previewPath;
+    else if (previewPath) data.previewUrl = config.publicUrl ? `${config.publicUrl}${previewPath}` : 'adjunta';
     const { message } = buildCustomMessage(data);
     res.json({ url: buildWhatsappLink(message), message });
   });

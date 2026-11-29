@@ -19,6 +19,12 @@ export const ROUTES = Object.freeze({ '/productos': 'productos', '/personaliza':
 const PUBLIC_PATH = /^\/(?:index\.html|404\.html|css\/[\w-]+\.css|js\/(?:[\w-]+\/)*[\w-]+\.js|assets\/(?:[\w-]+\/)*[\w-]+\.(?:svg|png|jpe?g|webp|ico))?$/;
 const DESIGN_SYSTEM_PATH = /^\/(?:design-system(?:\.html)?|css\/styleguide\.css|js\/styleguide\.js)$/;
 
+/** Origen de Supabase Storage, si las imágenes de IA se guardan allí. */
+function storageOrigin() {
+  if (config.ai.imageStore !== 'supabase' || !config.supabase.url) return [];
+  try { return [new URL(config.supabase.url).origin]; } catch { return []; }
+}
+
 /** ¿Se puede publicar esta ruta del frontend? */
 export function isPublicFrontendPath(urlPath, showDesignSystem = false) {
   if (urlPath.includes('..') || urlPath.includes('//') || urlPath.includes('\\')) return false;
@@ -51,7 +57,8 @@ export function createApp({ catalog = loadCatalog(), aiPreview, accounts, aiPerI
           'script-src': ["'self'"],
           'style-src': ["'self'", 'https://fonts.googleapis.com'],
           'font-src': ["'self'", 'https://fonts.gstatic.com'],
-          'img-src': ["'self'", 'data:'],
+          // Las imágenes de IA en producción vienen de Supabase Storage.
+          'img-src': ["'self'", 'data:', ...storageOrigin()],
           'connect-src': ["'self'"],
           'form-action': ["'self'"],
           'frame-ancestors': ["'none'"],

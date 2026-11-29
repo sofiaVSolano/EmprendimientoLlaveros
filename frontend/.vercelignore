@@ -1,0 +1,7 @@
+# Solo se publica lo que la tienda necesita
+design-system.html
+css/styleguide.css
+js/styleguide.js
+DESIGN-SYSTEM.md
+tools/
+package.json

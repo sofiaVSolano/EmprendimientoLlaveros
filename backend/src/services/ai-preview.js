@@ -8,12 +8,27 @@
  *
  * - La clave vive solo en el servidor (GPT_API_KEY en .env), nunca llega al navegador.
  * - Tope diario global (AI_DAILY_LIMIT) además del límite por IP de la ruta.
- * - Las imágenes se guardan en backend/generated/ y se borran solas tras AI_KEEP_DAYS.
+ * - Las imágenes se guardan en disco (local) o en Supabase Storage (producción),
+ *   ver image-store.js, y se borran solas tras AI_KEEP_DAYS.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../config/index.js';
+import { createDiskStore, createSupabaseStore } from './image-store.js';
+
+/** Almacén según AI_IMAGE_STORE: «supabase» en producción, «disco» en local. */
+export function defaultImageStore(now) {
+  const keepDays = config.ai.keepDays;
+  if (config.ai.imageStore === 'supabase') {
+    if (!config.supabase.url || !config.supabase.serviceKey) {
+      console.error('[ia] ⚠ AI_IMAGE_STORE=supabase pero faltan SUPABASE_URL/SUPABASE_SERVICE_KEY: se usa el disco');
+    } else {
+      return createSupabaseStore({ url: config.supabase.url, serviceKey: config.supabase.serviceKey, bucket: config.ai.bucket, keepDays, now });
+    }
+  }
+  return createDiskStore({ dir: config.paths.generated, keepDays, now });
+}
 
 const OPENAI_EDITS_URL = 'https://api.openai.com/v1/images/edits';
 const ID_PATTERN = /^[a-f0-9]{32}$/;
@@ -69,15 +84,14 @@ function referenceFiles(products, baseProduct) {
   });
 }
 
-export function createAiPreviewService({ catalog, fetchImpl = fetch, now = () => Date.now(), apiKey = config.ai.apiKey } = {}) {
+export function createAiPreviewService({ catalog, fetchImpl = fetch, now = () => Date.now(), apiKey = config.ai.apiKey, store } = {}) {
+  store ??= defaultImageStore(now);
   const enabled = Boolean(apiKey);
   let day = '';
   let usedToday = 0;
   // Si OpenAI avisa que no hay saldo, se deja de llamar un rato: cada intento fallaría igual.
   let outOfCreditsUntil = 0;
   const outOfCredits = () => now() < outOfCreditsUntil;
-
-  fs.mkdirSync(config.paths.generated, { recursive: true });
 
   function takeDailySlot() {
     const today = new Date(now()).toISOString().slice(0, 10);
@@ -88,15 +102,9 @@ export function createAiPreviewService({ catalog, fetchImpl = fetch, now = () =>
     usedToday += 1;
   }
 
-  /** Borra imágenes más viejas que AI_KEEP_DAYS. */
+  /** Borra imágenes más viejas que AI_KEEP_DAYS (sin tumbar nada si falla). */
   function cleanup() {
-    const maxAge = config.ai.keepDays * 24 * 60 * 60 * 1000;
-    for (const name of fs.readdirSync(config.paths.generated)) {
-      const file = path.join(config.paths.generated, name);
-      try {
-        if (now() - fs.statSync(file).mtimeMs > maxAge) fs.unlinkSync(file);
-      } catch { /* otro proceso pudo borrarlo */ }
-    }
+    store.cleanup().catch((err) => console.error('[ia] no se pudieron limpiar imágenes viejas:', err.message));
   }
 
   async function generate({ idea, colors, baseProductId }) {
@@ -140,10 +148,16 @@ export function createAiPreviewService({ catalog, fetchImpl = fetch, now = () =>
     const bytes = Buffer.from(b64, 'base64');
     const ext = bytes.subarray(0, 4).toString('hex') === '89504e47' ? 'png' : bytes.subarray(8, 12).toString() === 'WEBP' ? 'webp' : 'jpg';
     const id = crypto.randomBytes(16).toString('hex');
-    fs.writeFileSync(path.join(config.paths.generated, `${id}.${ext}`), bytes);
+    let url;
+    try {
+      url = await store.save(id, ext, bytes);
+    } catch (err) {
+      console.error('[ia] no se pudo guardar la imagen:', err.message);
+      throw new AiPreviewError('No pudimos guardar la imagen. Intenta de nuevo en un momento.', 502);
+    }
     cleanup();
 
-    return { id, url: `/generated/${id}.${ext}`, baseProductId: baseProduct?.id ?? null };
+    return { id, url, baseProductId: baseProduct?.id ?? null };
   }
 
   async function callOpenAi({ prompt, references, webp }) {
@@ -173,13 +187,10 @@ export function createAiPreviewService({ catalog, fetchImpl = fetch, now = () =>
     }
   }
 
-  /** Ruta pública de una imagen generada, o null si el id no existe. */
-  function findPreview(id) {
+  /** Enlace de una imagen generada (ruta local o URL de Storage), o null si no existe. */
+  async function findPreview(id) {
     if (!ID_PATTERN.test(id ?? '')) return null;
-    for (const ext of ['png', 'webp', 'jpg']) {
-      if (fs.existsSync(path.join(config.paths.generated, `${id}.${ext}`))) return `/generated/${id}.${ext}`;
-    }
-    return null;
+    return store.find(id);
   }
 
   cleanup();

@@ -64,6 +64,10 @@ export const config = Object.freeze({
     outOfCreditsPauseMinutes: Number(process.env.AI_OUT_OF_CREDITS_PAUSE ?? 15),
     /** Días que se guardan las imágenes generadas antes de borrarse. */
     keepDays: Number(process.env.AI_KEEP_DAYS ?? 14),
+    /** Dónde guardar las imágenes: «supabase» (Storage; por defecto en producción) o «disco». */
+    imageStore: process.env.AI_IMAGE_STORE ?? (env === 'production' ? 'supabase' : 'disco'),
+    /** Balde de Supabase Storage (se crea solo, público). */
+    bucket: process.env.AI_BUCKET ?? 'disenos',
   }),
 
   /** Otros orígenes permitidos (separados por coma), p. ej. el dominio de Vercel. */
