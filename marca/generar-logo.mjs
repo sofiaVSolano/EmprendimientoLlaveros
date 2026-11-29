@@ -72,9 +72,11 @@ function color() {
 </svg>
 `;
 }
-// Favicon: más grueso, sin pestañas (a 16 px no se ven).
+// Favicon: más grueso, sin pestañas (a 16 px no se ven) y con fondo blanco
+// para que no se pierda en pestañas oscuras.
 function favicon() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -1 101 101">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -4 108 108">
+  <rect x="-15" y="-4" width="108" height="108" rx="26" fill="#FFFFFF"/>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="${ring.cx}" cy="${ring.cy}" r="${ring.r}" stroke="${INK}" stroke-width="9"/>
     <circle cx="${ring.cx}" cy="${ring.cy}" r="${ring.r}" stroke="${YELLOW}" stroke-width="4"/>

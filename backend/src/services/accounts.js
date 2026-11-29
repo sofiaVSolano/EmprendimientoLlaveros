@@ -240,8 +240,10 @@ export function createAccounts({
       if (!enabled) return false;
       if (providersCache && providersCache.until > Date.now()) return providersCache.google;
       const r = await call('/auth/v1/settings').catch(() => ({ ok: false }));
-      const google = Boolean(r.ok && r.data?.external?.google);
-      providersCache = { google, until: Date.now() + (r.ok ? 10 * 60_000 : 30_000) };
+      // Si Supabase no respondió, no se guarda nada: la próxima visita vuelve a preguntar.
+      if (!r.ok) return providersCache?.google ?? false;
+      const google = Boolean(r.data?.external?.google);
+      providersCache = { google, until: Date.now() + 10 * 60_000 };
       return google;
     },
 

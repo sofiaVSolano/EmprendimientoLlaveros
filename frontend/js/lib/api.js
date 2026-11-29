@@ -13,13 +13,14 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = 'GET', body } = {}) {
+async function request(path, { method = 'GET', body, cache } = {}) {
   let response;
   try {
     response = await fetch(`/api${path}`, {
       method,
       headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
       body: body ? JSON.stringify(body) : undefined,
+      cache,
     });
   } catch {
     throw new ApiError('No pudimos conectarnos. Revisa tu internet e intenta de nuevo.');
@@ -38,7 +39,8 @@ async function request(path, { method = 'GET', body } = {}) {
 }
 
 export const api = {
-  getConfig: () => request('/config'),
+  // Siempre fresca: si la página guardó una respuesta vieja (p. ej. «Google apagado»), no se usa.
+  getConfig: () => request('/config', { cache: 'no-store' }),
   getProducts: () => request('/products'),
   /** @param {{items: {productId: string, quantity: number}[], customer?: object}} order */
   createOrder: (order) => request('/orders', { method: 'POST', body: order }),

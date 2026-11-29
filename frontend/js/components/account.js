@@ -613,8 +613,24 @@ export function initAccount({ limit = 2, days = 7, google = false } = {}) {
     if (dialog.open && pending) return pending;
     let hadAccount = false;
     try { hadAccount = localStorage.getItem(HAD_ACCOUNT_KEY) === '1'; } catch { /* nada */ }
-    return show(startMode ?? (hadAccount ? 'login' : 'register'));
+    const opening = show(startMode ?? (hadAccount ? 'login' : 'register'));
+    recheckGoogle();
+    return opening;
   };
+
+  /** Si al cargar la página no se pudo confirmar Google (p. ej. Supabase tardó), se vuelve a preguntar. */
+  let rechecking = false;
+  async function recheckGoogle() {
+    if (google || rechecking) return;
+    rechecking = true;
+    try {
+      const cfg = await api.getConfig();
+      if (cfg.googleLogin) {
+        google = true;
+        social.hidden = !(view === 'main' && (mode === 'register' || mode === 'login'));
+      }
+    } catch { /* sin conexión: queda solo el correo */ } finally { rechecking = false; }
+  }
 
   /** Vuelta desde el correo (confirmar / recuperar) o desde Google. */
   account.handleReturn = async (ret) => {

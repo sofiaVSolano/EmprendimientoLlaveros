@@ -73,7 +73,8 @@ export function createApiRouter({ catalog, aiPreview, accounts, aiPerIpLimit = c
   });
 
   router.get('/config', async (_req, res) => {
-    res.set('Cache-Control', 'public, max-age=300');
+    // Sin caché en el navegador: si Google o la IA se activan, la página lo sabe de inmediato.
+    res.set('Cache-Control', 'no-cache');
     res.json({
       brandName: config.brandName,
       country: config.country,
