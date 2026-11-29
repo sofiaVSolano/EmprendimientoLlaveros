@@ -223,6 +223,10 @@
 .birth__step h3 { margin: 0 0 var(--space-2); }
 .birth__step p { margin: 0; font-weight: var(--fw-medium); }
 .birth__cta { margin-top: var(--space-5); }
+/* «Desliza…»: solo en celular, donde los pasos van de lado */
+.birth__hint { display: none; margin: 0; text-align: center; font-family: var(--font-hand); font-size: 1.2rem; color: var(--ink-soft); }
+.birth__hint span { display: inline-block; animation: hint-nudge 1.8s ease-in-out infinite; }
+@keyframes hint-nudge { 50% { translate: 6px 0; } }
 
 /* ── Cuidados ─────────────────────────────────────────────────────────── */
 .care { padding-bottom: var(--space-10); }
@@ -253,7 +257,18 @@
 .care__tip:nth-child(4) { --note-bg: var(--rana-300); --r: 2.5deg; --i: 3; }
 .care__tip:nth-child(5) { --note-bg: var(--fucsia-300); --r: -2deg; --i: 4; }
 @keyframes care-swing { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
-.care__icon { display: block; font-size: 2.5rem; line-height: 1; margin-bottom: var(--space-2); }
+/* Íconos propios: mismo trazo del logo (tinta gruesa, puntas redondas) y un color de limpiapipas */
+.care__icon {
+  display: block; width: 4.6rem; height: 4.6rem; padding: .6rem; margin: 0 0 var(--space-3);
+  background: var(--paper); border: 2.5px solid var(--ink); border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  overflow: visible;
+}
+.care__icon--peine { background: var(--hielo-300); }
+.care__no { stroke: var(--fucsia-700); stroke-width: 4.2; }
+.care__tip:hover .care__icon { animation: care-icon-wiggle .6s var(--ease-spring); }
+@keyframes care-icon-wiggle { 30% { rotate: -10deg; scale: 1.08; } 65% { rotate: 6deg; } }
 .care__tip h3 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 400; font-size: 1.45rem; line-height: 1.05; }
 .care__tip p { margin: 0; font-size: var(--fs-small); font-weight: var(--fw-medium); }
 .care__d1 { --pc-size: 96px; left: 4%; top: 8%; }
@@ -313,12 +328,25 @@
   .promise__list { grid-column: 1; grid-row: auto; margin-top: var(--space-7); }
   .promise__item:nth-child(even) { margin-top: 1.2rem; }
 
+  /* Celular: la escena arriba, en su lugar (no flota sobre el texto), y los
+     pasos como tarjetas que se deslizan de lado (js/components/birth.js). */
   .birth__grid { grid-template-columns: 1fr; gap: 0; }
-  .birth__sticky { top: 4.8rem; z-index: 3; width: min(78vw, 340px); margin: 0 auto; }
-  /* El margen hace que la escena deje de estar fija antes del final,
-     así la última tarjeta no queda escondida detrás de ella. */
-  .birth__sticky { margin-bottom: 21rem; }
-  .birth__steps { gap: 40vh; margin-top: -21rem; padding: 8vh 0 4vh; }
+  .birth__sticky { position: relative; top: auto; width: min(74vw, 320px); margin: 0 auto; }
+  .birth__steps {
+    --card: min(80vw, 340px);
+    display: flex; gap: var(--space-4);
+    margin-top: var(--space-4);
+    /* Arriba deja espacio para el número grande de cada tarjeta; a los lados,
+       para que la primera y la última también puedan quedar centradas. */
+    padding: 3rem calc((100% - var(--card)) / 2) var(--space-5);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .birth__steps::-webkit-scrollbar { display: none; }
+  .birth__step { flex: 0 0 var(--card); scroll-snap-align: center; cursor: pointer; }
+  .birth__step.is-active { cursor: auto; }
+  .birth__hint { display: block; }
   .care__d1 { top: 1%; left: 2%; --pc-size: 64px; }
   .closer__d1 { top: 5%; left: 6%; --pc-size: 56px; }
   .closer__d2 { --pc-size: 76px; bottom: 4%; }
@@ -336,6 +364,7 @@
   .hero__poms i, .hero__squiggle, .hero__badge svg, .hero__badge-hand, .hero__scroll span,
   .promise__track, .promise__item, .birth__s, .birth__svg, .birth__eye, .birth__spark, .birth__wing, .birth__tuft, .care__tip { animation: none !important; }
   .birth__spiral { stroke-dashoffset: 0; animation: none !important; }
+  .birth__hint span { animation: none !important; }
   .birth__s { transition: opacity .2s; }
 }
 

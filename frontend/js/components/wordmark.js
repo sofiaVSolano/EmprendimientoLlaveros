@@ -1,7 +1,7 @@
 /**
  * Palabras gigantes del pie: cada letra en un color de la paleta, con su
  * propio giro, como letras armadas con limpiapipas de distintos colores.
- * (Mientras no haya nombre de marca, dice «hecho a mano».)
+ * (Dice el nombre de la marca: «Pizpireta».)
  */
 import { h } from '../lib/dom.js';
 

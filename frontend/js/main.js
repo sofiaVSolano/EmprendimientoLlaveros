@@ -38,7 +38,7 @@ async function start() {
   const router = initRouter();
   initReveal();
   initBirth();
-  renderWordmark($('[data-wordmark]'), 'hecho a mano');
+  renderWordmark($('[data-wordmark]'), 'Pizpireta');
 
   const [configResult, productsResult] = await Promise.allSettled([api.getConfig(), api.getProducts()]);
   const config = configResult.status === 'fulfilled' ? configResult.value : {};

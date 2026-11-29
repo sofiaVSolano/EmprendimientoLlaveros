@@ -1,6 +1,13 @@
-# Sistema visual — Llaveros de limpiapipas
+# Sistema visual — Pizpireta
 
 Guía viva: **http://localhost:3000/design-system**. Todo lo que muestra sale de los mismos archivos que usa la tienda, así que nunca queda desactualizada.
+
+## Logo
+
+Una **«P» de limpiapipas que cuelga de un aro**: la panza de la P es una carita que guiña el ojo (lo *pizpireta*) y el palo termina en un rizo, como la punta de un limpiapipas enrollado. Se lee como letra, como llavero y como muñequito.
+
+- Archivos y reglas de uso: [`../marca/`](../marca/README.md).
+- En el sitio: `<symbol id="logo-mark">` en `index.html`; favicon en `assets/favicon.svg` (más grueso y sin pestañas, porque a 16 px no se ven).
 
 ## Idea central
 

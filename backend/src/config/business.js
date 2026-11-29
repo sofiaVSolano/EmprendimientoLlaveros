@@ -19,8 +19,8 @@ function readWhatsappNumber(raw) {
 }
 
 export const business = Object.freeze({
-  /** Nombre de la marca. Vacío mientras no haya uno definitivo: la web usa textos neutros. */
-  brandName: (process.env.BRAND_NAME ?? '').trim(),
+  /** Nombre de la marca (se puede cambiar con BRAND_NAME). */
+  brandName: (process.env.BRAND_NAME ?? '').trim() || 'Pizpireta',
   country: 'Colombia',
   currency: 'COP',
   locale: 'es-CO',

@@ -1,5 +1,5 @@
 -- ============================================================================
--- Diseños con IA por cuenta (Llaveros de limpiapipas)
+-- Diseños con IA por cuenta (Pizpireta)
 --
 -- Cómo usarlo: Supabase → SQL Editor → New query → pega todo → Run.
 -- Se puede correr varias veces sin romper nada.

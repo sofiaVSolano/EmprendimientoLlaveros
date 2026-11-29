@@ -278,10 +278,11 @@
   border-radius: var(--radius-pill);
   box-shadow: 4px 4px 0 var(--ink);
 }
-/* Logo provisional (sin nombre de marca): flor de limpiapipas + descripción */
+/* Logo de Pizpireta: la «P» cuelga del aro; al pasar el mouse se mece como un llavero */
 .nav__logo { margin-right: auto; text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; }
-.nav__logo-mark { width: 38px; height: 38px; flex: none; transition: rotate var(--dur-slow) var(--ease-spring); }
-.nav__logo:hover .nav__logo-mark { rotate: 72deg; }
+.nav__logo-mark { width: 38px; height: 50px; flex: none; transform-origin: 26% 17%; }
+.nav__logo:hover .nav__logo-mark { animation: logo-swing 1.1s var(--ease-out); }
+@keyframes logo-swing { 20% { rotate: 14deg; } 45% { rotate: -9deg; } 70% { rotate: 4deg; } 100% { rotate: 0deg; } }
 .nav__logo-text {
   display: grid;
   font-family: var(--font-display); font-size: 1.3rem; line-height: .95;

@@ -1,10 +1,9 @@
-# Llaveros de limpiapipas
+# Pizpireta · llaveros de limpiapipas
 
-Sitio web del emprendimiento de llaveros artesanales hechos con limpiapipas.
+Sitio web de **Pizpireta**, llaveros artesanales hechos con limpiapipas.
 Catálogo, bolsita de pedido y pedidos personalizados, todo enviado por WhatsApp.
 
-> La marca todavía no tiene nombre: el sitio usa textos neutros («Llaveros de limpiapipas»).
-> Cuando haya uno, se define en `BRAND_NAME` y se actualizan los títulos de `frontend/index.html`.
+El logo y sus versiones para imprimir están en [`marca/`](marca/README.md).
 
 ## Estructura
 
@@ -64,7 +63,7 @@ Todos los datos comerciales viven en **un solo archivo**:
 | Dato | Valor | Cómo cambiarlo |
 |---|---|---|
 | Número | `573128186817` (formato internacional, solo dígitos) | `WHATSAPP_NUMBER` en `.env` o en `business.js` |
-| Marca | sin nombre por ahora | `BRAND_NAME` en `.env` o en `business.js` |
+| Marca | Pizpireta | `BRAND_NAME` en `.env` o en `business.js` |
 | Precio vigente | $5.000 COP por llavero | `defaultPrice` en `business.js` |
 | Textos de los mensajes | ver abajo | `messages` en `business.js` |
 
@@ -165,7 +164,7 @@ Todo pasa por el backend: la clave secreta nunca llega al navegador, y la sesió
    - Usuario: el Gmail
    - Contraseña: la contraseña de aplicación
    - Remitente: el mismo Gmail
-   - Nombre: «Llaveros de limpiapipas»
+   - Nombre: «Pizpireta»
 5. En *Authentication → Rate Limits*, ajusta los correos por hora (con SMTP propio empieza en 30).
 
 Con «Continuar con Google» mucha gente ni siquiera necesitará correos.
