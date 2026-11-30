@@ -14,6 +14,10 @@
         "Amarillo",
         "Verde neón"
       ],
+      "size": {
+        "height": 6,
+        "width": 2
+      },
       "images": [
         {
           "src": "/media/products/pollito-rana-frente.webp",
@@ -47,6 +51,10 @@
         "Blanco",
         "Amarillo"
       ],
+      "size": {
+        "height": 4.5,
+        "width": 5.5
+      },
       "images": [
         {
           "src": "/media/products/pinguino-frente.webp",
@@ -80,6 +88,12 @@
         "Negro",
         "Blanco"
       ],
+      "size": {
+        "height": 6.5,
+        "width": 6,
+        "heightFrom": "de la base a las antenas",
+        "widthFrom": "de ala a ala"
+      },
       "images": [
         {
           "src": "/media/products/abeja-frente.webp",
@@ -109,6 +123,12 @@
         "Verde neón",
         "Blanco"
       ],
+      "size": {
+        "height": 6,
+        "width": 8,
+        "heightFrom": "de la base a los cuernos",
+        "widthFrom": "de cuerno a cuerno"
+      },
       "images": [
         {
           "src": "/media/products/reno-exotico-frente.webp",

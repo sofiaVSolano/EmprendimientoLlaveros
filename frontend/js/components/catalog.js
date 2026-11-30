@@ -135,6 +135,7 @@ function specimen(product, index, { swing, onAdd, badges }) {
       h('h3', { class: 'specimen__name t-display-l t-outline', id: titleId }, product.name),
       product.tagline ? h('p', {}, h('span', { class: 'tag tag--hand' }, product.tagline)) : null,
       product.description ? h('p', { class: 'specimen__desc' }, product.description) : null,
+      product.size ? sizeBlock(product.size) : null,
       product.colors.length
         ? h('ul', { class: 'tag-list', 'aria-label': 'Colores' }, product.colors.map((c) => h('li', { class: 'tag' }, c)))
         : null,
@@ -181,4 +182,25 @@ function waIcon() {
 
 function lines(text) {
   return text.split('\n').flatMap((part, i) => (i ? [h('br'), part] : [part]));
+}
+
+/** Medidas reales del llavero: alto y ancho en cm, con desde dónde se mide. */
+const cm = (n) => `${n.toLocaleString('es-CO', { maximumFractionDigits: 1 })} cm`;
+
+function sizeArrow(vertical) {
+  // Flecha con dos puntas, como la de una regla
+  const d = vertical ? 'M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5' : 'M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5';
+  return svg('svg', { viewBox: '0 0 24 24', width: 18, height: 18, 'aria-hidden': 'true' },
+    svg('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+}
+
+function sizeBlock(size) {
+  const item = (label, value, from, vertical) =>
+    h('div', { class: 'specimen__size-item' },
+      h('span', { class: 'specimen__size-icon' }, sizeArrow(vertical)),
+      h('dt', {}, label),
+      h('dd', {}, h('b', {}, cm(value)), from ? h('small', {}, from) : null));
+  return h('dl', { class: 'specimen__size', 'aria-label': 'Medidas' },
+    item('Alto', size.height, size.heightFrom, true),
+    item('Ancho', size.width, size.widthFrom, false));
 }

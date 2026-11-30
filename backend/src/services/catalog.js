@@ -37,6 +37,16 @@ function validateProduct(p, index) {
   // Colección: 'clasicos' (por defecto) o 'exoticos' (colores poco comunes, sección aparte).
   const collection = p.collection ?? 'clasicos';
   assert(COLLECTIONS.includes(collection), `${where}: "collection" debe ser ${COLLECTIONS.join(' o ')}`);
+  // Medidas opcionales en cm: { height, width, heightFrom?, widthFrom? } (p. ej. «de ala a ala»).
+  const size = p.size ?? null;
+  if (size) {
+    for (const key of ['height', 'width']) {
+      assert(typeof size[key] === 'number' && size[key] > 0 && size[key] < 100, `${where}: size.${key} debe ser un número de cm entre 0 y 100`);
+    }
+    for (const key of ['heightFrom', 'widthFrom']) {
+      assert(size[key] === undefined || (typeof size[key] === 'string' && size[key].trim()), `${where}: size.${key} debe ser un texto`);
+    }
+  }
   return Object.freeze({
     id: p.id,
     collection,
@@ -47,6 +57,7 @@ function validateProduct(p, index) {
     available: p.available !== false,
     theme: Object.freeze({ ...theme }),
     colors: Array.isArray(p.colors) ? [...p.colors] : [],
+    size: size ? Object.freeze({ ...size }) : null,
     // Tamaño real + srcset: el navegador reserva el espacio y baja solo la variante necesaria.
     images: p.images.map((img) =>
       Object.freeze(describeImage({ src: img.src, view: img.view ?? '', alt: img.alt }, config.paths.media)),
