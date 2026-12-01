@@ -5,12 +5,13 @@
   "buildCommand": "",
   "outputDirectory": ".",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://pizpireta-api.onrender.com/api/:path*" },
-    { "source": "/media/:path*", "destination": "https://pizpireta-api.onrender.com/media/:path*" },
-    { "source": "/generated/:path*", "destination": "https://pizpireta-api.onrender.com/generated/:path*" },
+    { "source": "/api/:path*", "destination": "https://emprendimientollaveros.onrender.com/api/:path*" },
+    { "source": "/media/:path*", "destination": "https://emprendimientollaveros.onrender.com/media/:path*" },
+    { "source": "/generated/:path*", "destination": "https://emprendimientollaveros.onrender.com/generated/:path*" },
     { "source": "/productos", "destination": "/index.html" },
     { "source": "/personaliza", "destination": "/index.html" },
-    { "source": "/contacto", "destination": "/index.html" }
+    { "source": "/contacto", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/admin.html" }
   ],
   "headers": [
     {
@@ -23,6 +24,10 @@
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
       ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-cache" }]
     },
     {
       "source": "/assets/(.*)",

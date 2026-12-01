@@ -78,6 +78,10 @@ export function createCatalog(products) {
   const byId = new Map(products.map((p) => [p.id, p]));
   return Object.freeze({
     list: () => products.filter((p) => p.available),
+    /** Todos, también los que ya no se venden (para las cuentas del panel /admin). */
+    all: () => products,
+    has: (id) => byId.has(id),
+    get: (id) => byId.get(id) ?? null,
     findAvailable: (id) => {
       const product = byId.get(id);
       return product && product.available ? product : null;

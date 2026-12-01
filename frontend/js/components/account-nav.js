@@ -21,6 +21,7 @@ export function initAccountNav(account, { enabled = false } = {}) {
   const emailEl = $('[data-nav-email]', root);
   const quotaEl = $('[data-nav-quota]', root);
   const logoutBtn = $('[data-nav-logout]', root);
+  const adminLink = $('[data-nav-admin]', root);
   const icon = avatar.firstElementChild;
   root.hidden = false;
   menu.id = 'nav-account-menu';
@@ -34,6 +35,8 @@ export function initAccountNav(account, { enabled = false } = {}) {
   function render({ user, ai }) {
     const signedIn = Boolean(user);
     root.classList.toggle('is-signed-in', signedIn);
+    // Solo las administradoras ven el acceso al panel de cuentas.
+    if (adminLink) adminLink.hidden = !user?.admin;
     if (signedIn) {
       // La inicial del correo, en el pompón del avatar.
       avatar.replaceChildren(user.email.trim().charAt(0).toUpperCase() || '✿');

@@ -12,6 +12,8 @@ import { loadCatalog } from './services/catalog.js';
 import { createApiRouter } from './routes/api.js';
 import { createAiPreviewService } from './services/ai-preview.js';
 import { createAccounts } from './services/accounts.js';
+import { createLedger } from './services/ledger.js';
+import { createPhotoStore } from './services/photos.js';
 
 /** Secciones de la página con dirección propia → vista que se muestra. */
 export const ROUTES = Object.freeze({ '/productos': 'productos', '/personaliza': 'personaliza', '/contacto': 'contacto' });
@@ -19,9 +21,9 @@ export const ROUTES = Object.freeze({ '/productos': 'productos', '/personaliza':
 const PUBLIC_PATH = /^\/(?:index\.html|404\.html|css\/[\w-]+\.css|js\/(?:[\w-]+\/)*[\w-]+\.js|assets\/(?:[\w-]+\/)*[\w-]+\.(?:svg|png|jpe?g|webp|ico))?$/;
 const DESIGN_SYSTEM_PATH = /^\/(?:design-system(?:\.html)?|css\/styleguide\.css|js\/styleguide\.js)$/;
 
-/** Origen de Supabase Storage, si las imágenes de IA se guardan allí. */
+/** Origen de Supabase Storage (imágenes de IA y fotos de las fichas del panel). */
 function storageOrigin() {
-  if (config.ai.imageStore !== 'supabase' || !config.supabase.url) return [];
+  if (!config.supabase.url) return [];
   try { return [new URL(config.supabase.url).origin]; } catch { return []; }
 }
 
@@ -32,7 +34,7 @@ export function isPublicFrontendPath(urlPath, showDesignSystem = false) {
   return PUBLIC_PATH.test(urlPath);
 }
 
-export function createApp({ catalog = loadCatalog(), aiPreview, accounts, aiPerIpLimit, registerPerIp } = {}) {
+export function createApp({ catalog = loadCatalog(), aiPreview, accounts, ledger, photos, adminEmails, aiPerIpLimit, registerPerIp } = {}) {
   aiPreview ??= createAiPreviewService({ catalog });
   accounts ??= createAccounts({
     url: config.supabase.url,
@@ -41,6 +43,8 @@ export function createApp({ catalog = loadCatalog(), aiPreview, accounts, aiPerI
     limit: config.ai.perAccountLimit,
     windowDays: config.ai.perAccountDays,
   });
+  ledger ??= createLedger({ url: config.supabase.url, serviceKey: config.supabase.serviceKey });
+  photos ??= createPhotoStore({ url: config.supabase.url, serviceKey: config.supabase.serviceKey });
   const app = express();
 
   app.disable('x-powered-by');
@@ -70,7 +74,7 @@ export function createApp({ catalog = loadCatalog(), aiPreview, accounts, aiPerI
   );
 
   app.use('/api', express.json({ limit: '10kb', strict: true }));
-  app.use('/api', createApiRouter({ catalog, aiPreview, accounts, aiPerIpLimit, registerPerIp }));
+  app.use('/api', createApiRouter({ catalog, aiPreview, accounts, ledger, photos, adminEmails, aiPerIpLimit, registerPerIp }));
 
   // Imágenes de referencia generadas con IA (nombres aleatorios de 32 caracteres).
   app.use(
@@ -99,6 +103,13 @@ export function createApp({ catalog = loadCatalog(), aiPreview, accounts, aiPerI
     res.type('html').send(readIndex().replace('<html lang="es-CO">', `<html lang="es-CO" data-route="${route}">`));
   });
 
+  // Panel de la administradora (la página es pública; los datos piden cuenta de admin).
+  app.get(['/admin', '/admin/'], (_req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.set('X-Robots-Tag', 'noindex');
+    res.sendFile('admin.html', { root: config.paths.frontend });
+  });
+
   // Frontend: solo se publica lo que el sitio necesita (lista blanca).
   // package.json, tools/, documentación, etc. nunca salen del servidor.
   const serveFrontend = express.static(config.paths.frontend, {
@@ -123,7 +134,7 @@ export function createApp({ catalog = loadCatalog(), aiPreview, accounts, aiPerI
   app.use((err, req, res, _next) => {
     const status = err.status ?? err.statusCode ?? 500;
     if (status >= 500) console.error(err);
-    const exposed = ['ValidationError', 'AiPreviewError', 'AccountError'].includes(err.name);
+    const exposed = ['ValidationError', 'AiPreviewError', 'AccountError', 'LedgerError', 'PhotoError'].includes(err.name);
     const message =
       exposed
         ? err.message

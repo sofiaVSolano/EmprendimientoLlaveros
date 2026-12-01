@@ -4,6 +4,7 @@
  */
 import crypto from 'node:crypto';
 import { createAccounts } from '../src/services/accounts.js';
+import { createLedger } from '../src/services/ledger.js';
 
 export const FAKE_URL = 'https://proyecto-falso.supabase.co';
 const ANON = 'sb_publishable_prueba';
@@ -17,6 +18,9 @@ export function createFakeSupabase({ now = () => Date.now(), google = false } = 
   const uses = []; // { id, userId, at }
   const mails = []; // { type, email, redirectTo }
   let nextUse = 1;
+  // Tablas del panel /admin (PostgREST: GET/POST/PATCH/DELETE con ?id=eq.N).
+  const tables = { compras: [], ventas: [], recetas: [] };
+  let nextRow = 1;
 
   const byId = (id) => [...users.values()].find((u) => u.id === id);
   const userJson = (u) => ({
@@ -60,6 +64,29 @@ export function createFakeSupabase({ now = () => Date.now(), google = false } = 
         const i = uses.findIndex((x) => x.id === body.p_id);
         if (i >= 0) uses.splice(i, 1);
         return json(204, null);
+      }
+      const table = url.pathname.slice('/rest/v1/'.length);
+      if (tables[table]) {
+        const rows = tables[table];
+        const idEq = Number((url.searchParams.get('id') ?? '').replace(/^eq\./, ''));
+        const hits = () => rows.filter((r) => r.id === idEq);
+        if (method === 'GET') {
+          const order = table === 'recetas'
+            ? (a, b) => a.nombre.localeCompare(b.nombre) || a.id - b.id
+            : (a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id;
+          return json(200, [...rows].sort(order));
+        }
+        if (method === 'POST') {
+          const row = { id: nextRow++, ...body, created_at: new Date(now()).toISOString() };
+          rows.push(row);
+          return json(201, [row]);
+        }
+        if (method === 'PATCH') return json(200, hits().map((r) => Object.assign(r, body)));
+        if (method === 'DELETE') {
+          const gone = hits();
+          tables[table] = rows.filter((r) => r.id !== idEq);
+          return json(200, gone);
+        }
       }
       return json(404, { code: 'PGRST202' });
     }
@@ -122,6 +149,8 @@ export function createFakeSupabase({ now = () => Date.now(), google = false } = 
     fetchImpl,
     mails,
     uses,
+    tables,
+    ledger: () => createLedger({ url: FAKE_URL, serviceKey: SECRET, fetchImpl }),
     accounts: (opts = {}) => createAccounts({ url: `${FAKE_URL}/rest/v1/`, anonKey: ANON, serviceKey: SECRET, fetchImpl, ...opts }),
     /** Simula tocar el enlace del correo: confirma y devuelve los tokens del fragmento. */
     clickLink(email) {

@@ -23,7 +23,7 @@ services:
       - key: AI_IMAGE_STORE
         value: supabase
       # Estas se llenan a mano en el panel de Render (no van en GitHub):
-      - key: PUBLIC_URL          # p. ej. https://pizpireta.vercel.app
+      - key: PUBLIC_URL          # p. ej. https://emprendimientollaveros.onrender.com
         sync: false
       - key: ALLOWED_ORIGINS     # la misma dirección de Vercel
         sync: false
@@ -34,4 +34,6 @@ services:
       - key: SUPABASE_SERVICE_KEY
         sync: false
       - key: GPT_API_KEY
+        sync: false
+      - key: ADMIN_EMAILS        # correos que entran al panel /admin
         sync: false

@@ -81,6 +81,8 @@ export const config = Object.freeze({
     /** Clave secreta (service_role / secret): solo en el servidor. */
     serviceKey: (process.env.SUPABASE_SERVICE_KEY ?? '').trim(),
   }),
+  /** Correos (separados por coma) que pueden entrar al panel /admin. */
+  adminEmails: Object.freeze((process.env.ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
   accounts: Object.freeze({
     sessionDays: Number(process.env.SESSION_DAYS ?? 30),
     /** Cuentas nuevas por IP cada 24 h. */

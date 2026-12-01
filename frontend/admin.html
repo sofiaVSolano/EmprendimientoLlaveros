@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuentas · Pizpireta</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FFF4E0">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:wght@400..800&family=Gochi+Hand&display=swap">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body class="adm">
+  <header class="adm-top">
+    <a class="adm-top__brand" href="/">
+      <img src="/assets/favicon.svg" alt="" width="36" height="36">
+      <span><b>Pizpireta</b> <span class="t-hand">cuentas</span></span>
+    </a>
+    <div class="adm-top__user" data-who hidden>
+      <span class="adm-top__email" data-who-email></span>
+      <button class="btn btn--sm btn--ghost" type="button" data-logout>Salir</button>
+    </div>
+  </header>
+
+  <main class="adm-main" id="contenido">
+    <p class="adm-loading" data-state="loading">Cargando…</p>
+
+    <!-- Sin sesión -->
+    <section class="adm-card adm-login" data-state="login" hidden aria-labelledby="login-title">
+      <h1 class="t-title" id="login-title">Entrar al panel</h1>
+      <p class="t-small">Usa la misma cuenta del sitio. Solo entran los correos de administradora.</p>
+      <form class="adm-form" data-login-form novalidate>
+        <label class="field">
+          <span class="field__label">Correo</span>
+          <input name="email" type="email" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span class="field__label">Contraseña</span>
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="adm-error" data-login-error role="alert" hidden></p>
+        <button class="btn btn--ink btn--block" type="submit">Entrar</button>
+      </form>
+      <a class="btn btn--paper btn--block" href="/api/auth/google?volver=admin" data-google>Entrar con Google</a>
+    </section>
+
+    <!-- Con sesión, pero sin permiso -->
+    <section class="adm-card" data-state="denied" hidden>
+      <h1 class="t-title">Esta cuenta no es administradora</h1>
+      <p>Entraste como <b data-denied-email></b>. Si es tu cuenta, agrega ese correo a <code>ADMIN_EMAILS</code> en el servidor.</p>
+    </section>
+
+    <!-- Panel sin configurar o error -->
+    <section class="adm-card" data-state="error" hidden>
+      <h1 class="t-title">No se pudo abrir el panel</h1>
+      <p data-error-text></p>
+      <button class="btn btn--sm" type="button" data-retry>Intentar de nuevo</button>
+    </section>
+
+    <!-- Panel -->
+    <div class="adm-panel" data-state="panel" hidden>
+      <section aria-labelledby="resumen-title">
+        <div class="adm-head">
+          <h1 class="t-title" id="resumen-title">Cómo va el negocio</h1>
+          <label class="adm-filter">
+            <span>Ver</span>
+            <select data-filter aria-label="Filtrar por llavero"></select>
+          </label>
+        </div>
+        <div class="adm-stats" data-stats></div>
+      </section>
+
+      <section class="adm-card adm-table-card" aria-labelledby="por-llavero">
+        <h2 class="adm-h2" id="por-llavero">Por llavero</h2>
+        <p class="t-small adm-muted">Las compras «generales» (limpiapipas que sirven para varios llaveros) cuentan en el total, no en un llavero.</p>
+        <div class="adm-scroll">
+          <table class="adm-table" data-summary>
+            <thead>
+              <tr><th scope="col">Llavero</th><th scope="col">Invertido</th><th scope="col">Recibido</th><th scope="col">Ganancia</th><th scope="col">Vendidos</th></tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <div class="adm-tabs" role="tablist" aria-label="Registros">
+        <button class="adm-tab" role="tab" type="button" id="tab-compras" aria-controls="panel-compras" aria-selected="true" data-tab="compras">Compras <span data-count="compras"></span></button>
+        <button class="adm-tab" role="tab" type="button" id="tab-ventas" aria-controls="panel-ventas" aria-selected="false" tabindex="-1" data-tab="ventas">Ventas <span data-count="ventas"></span></button>
+        <button class="adm-tab" role="tab" type="button" id="tab-recetas" aria-controls="panel-recetas" aria-selected="false" tabindex="-1" data-tab="recetas">Llaveros <span data-count="recetas"></span></button>
+      </div>
+
+      <!-- Compras -->
+      <section class="adm-split" role="tabpanel" id="panel-compras" aria-labelledby="tab-compras" data-panel="compras">
+        <form class="adm-card adm-form" data-form="compras" novalidate>
+          <h2 class="adm-h2" data-form-title>Nueva compra</h2>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">Fecha</span>
+              <input name="fecha" type="date" required>
+            </label>
+            <label class="field">
+              <span class="field__label">¿Para qué llavero?</span>
+              <select name="producto" data-products="General (varios llaveros)"></select>
+            </label>
+          </div>
+          <label class="field">
+            <span class="field__label">¿Qué compraste? <b aria-hidden="true">*</b></span>
+            <input name="elemento" maxlength="80" required placeholder="Ej: limpiapipas amarillos, ojitos móviles, argollas" list="elementos-usados" autocomplete="off">
+            <datalist id="elementos-usados" data-elementos></datalist>
+          </label>
+          <div class="field-row field-row--3">
+            <label class="field">
+              <span class="field__label">Cantidad <b aria-hidden="true">*</b></span>
+              <input name="cantidad" type="number" inputmode="decimal" min="0.01" step="any" required>
+            </label>
+            <label class="field">
+              <span class="field__label">Unidad</span>
+              <input name="unidad" maxlength="30" placeholder="unidades" list="unidades">
+              <datalist id="unidades"><option value="unidades"><option value="paquetes"><option value="metros"><option value="pares"></datalist>
+            </label>
+            <label class="field">
+              <span class="field__label">¿A cómo? (c/u)</span>
+              <input name="unitario" type="number" inputmode="decimal" min="0" step="any" placeholder="$">
+            </label>
+          </div>
+          <label class="field">
+            <span class="field__label">Total que pagaste <b aria-hidden="true">*</b></span>
+            <input name="total" type="number" inputmode="numeric" min="0" step="1" required placeholder="$">
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">¿Dónde?</span>
+              <input name="proveedor" maxlength="80" placeholder="Tienda o proveedor">
+            </label>
+            <label class="field">
+              <span class="field__label">Nota</span>
+              <input name="nota" maxlength="300">
+            </label>
+          </div>
+          <p class="adm-error" data-form-error role="alert" hidden></p>
+          <div class="adm-actions">
+            <button class="btn btn--ink" type="submit" data-submit>Guardar compra</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-cancel hidden>Cancelar</button>
+          </div>
+        </form>
+        <div class="adm-card adm-list-card">
+          <h2 class="adm-h2">Compras registradas</h2>
+          <ul class="adm-list" data-list="compras"></ul>
+        </div>
+      </section>
+
+      <!-- Ventas -->
+      <section class="adm-split" role="tabpanel" id="panel-ventas" aria-labelledby="tab-ventas" data-panel="ventas" hidden>
+        <form class="adm-card adm-form" data-form="ventas" novalidate>
+          <h2 class="adm-h2" data-form-title>Nueva venta</h2>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">Fecha</span>
+              <input name="fecha" type="date" required>
+            </label>
+            <label class="field">
+              <span class="field__label">¿Qué llavero?</span>
+              <select name="producto" data-products="Personalizado"></select>
+            </label>
+          </div>
+          <label class="field" data-only-custom>
+            <span class="field__label">¿Cuál personalizado? <b aria-hidden="true">*</b></span>
+            <input name="descripcion" maxlength="80" placeholder="Ej: gatito naranja con lazo">
+          </label>
+          <div class="field-row field-row--3">
+            <label class="field">
+              <span class="field__label">Cantidad <b aria-hidden="true">*</b></span>
+              <input name="cantidad" type="number" inputmode="numeric" min="1" step="1" value="1" required>
+            </label>
+            <label class="field">
+              <span class="field__label">Precio c/u</span>
+              <input name="unitario" type="number" inputmode="numeric" min="0" step="any" placeholder="$">
+            </label>
+            <label class="field">
+              <span class="field__label">Total recibido <b aria-hidden="true">*</b></span>
+              <input name="total" type="number" inputmode="numeric" min="0" step="1" required placeholder="$">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">Cliente</span>
+              <input name="cliente" maxlength="80">
+            </label>
+            <label class="field">
+              <span class="field__label">Nota</span>
+              <input name="nota" maxlength="300">
+            </label>
+          </div>
+          <p class="adm-error" data-form-error role="alert" hidden></p>
+          <div class="adm-actions">
+            <button class="btn btn--ink" type="submit" data-submit>Guardar venta</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-cancel hidden>Cancelar</button>
+          </div>
+        </form>
+        <div class="adm-card adm-list-card">
+          <h2 class="adm-h2">Ventas registradas</h2>
+          <ul class="adm-list" data-list="ventas"></ul>
+        </div>
+      </section>
+
+      <!-- Llaveros: ficha de materiales de cada uno -->
+      <section class="adm-split adm-split--wide" role="tabpanel" id="panel-recetas" aria-labelledby="tab-recetas" data-panel="recetas" hidden>
+        <form class="adm-card adm-form" data-recipe-form novalidate>
+          <h2 class="adm-h2" data-form-title>Nuevo llavero</h2>
+          <p class="t-small adm-muted">Anota lo que lleva <b>un</b> llavero. Abajo te calculo cuánto necesitas para hacer varios.</p>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">¿Es del catálogo?</span>
+              <select name="producto" data-products="No, es uno nuevo" data-catalog-only></select>
+            </label>
+            <label class="field">
+              <span class="field__label">Nombre <b aria-hidden="true">*</b></span>
+              <input name="nombre" maxlength="60" placeholder="Ej: Gatito naranja">
+            </label>
+          </div>
+          <div class="adm-photo">
+            <div class="adm-photo__frame" data-photo-frame>
+              <img data-photo-img alt="" hidden>
+              <span class="adm-photo__empty" data-photo-empty aria-hidden="true">✿</span>
+            </div>
+            <div class="adm-photo__side">
+              <span class="field__label">Foto de cómo queda</span>
+              <label class="btn btn--sm btn--paper adm-photo__pick">
+                <span data-photo-pick-label>📷 Subir foto</span>
+                <input class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/*" data-photo-input>
+              </label>
+              <button class="adm-icon-btn adm-icon-btn--danger" type="button" data-photo-remove hidden>Quitar foto</button>
+              <p class="t-small adm-muted adm-photo__hint" data-photo-hint>Una foto o un dibujo, para recordar cómo va.</p>
+              <input type="hidden" name="foto">
+            </div>
+          </div>
+          <label class="field" data-only-new>
+            <span class="field__label">¿A cuánto lo vas a vender? (c/u)</span>
+            <input name="precio" type="number" inputmode="numeric" min="0" step="1" placeholder="$">
+          </label>
+          <fieldset class="field adm-mats">
+            <legend class="field__label">Materiales para 1 llavero <b aria-hidden="true">*</b></legend>
+            <div class="adm-mats__head" aria-hidden="true">
+              <span>Material</span><span>Color</span><span>Cant.</span><span>Unidad</span><span>c/u $</span><span></span>
+            </div>
+            <div class="adm-mats__rows" data-materials></div>
+            <button class="btn btn--sm btn--paper" type="button" data-add-material>+ Agregar material</button>
+            <datalist id="materiales-usados" data-materiales-list></datalist>
+            <datalist id="colores" data-colores-list></datalist>
+          </fieldset>
+          <p class="adm-recipe-cost" data-recipe-cost></p>
+          <label class="field">
+            <span class="field__label">Nota</span>
+            <input name="nota" maxlength="300" placeholder="Ej: 20 min, el pico se dobla doble">
+          </label>
+          <p class="adm-error" data-form-error role="alert" hidden></p>
+          <div class="adm-actions">
+            <button class="btn btn--ink" type="submit" data-submit>Guardar llavero</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-cancel hidden>Cancelar</button>
+          </div>
+        </form>
+        <div class="adm-card adm-list-card">
+          <h2 class="adm-h2">Mis llaveros</h2>
+          <p class="adm-error" data-recipes-missing hidden>Falta crear la tabla de llaveros: corre de nuevo <code>backend/supabase/schema.sql</code> en el SQL Editor de Supabase.</p>
+          <div class="adm-recipes" data-list="recetas"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <p class="adm-status" data-status role="status" aria-live="polite"></p>
+</body>
+</html>

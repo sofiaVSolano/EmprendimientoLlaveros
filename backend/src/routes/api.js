@@ -8,6 +8,7 @@
  *   POST /api/custom-orders   arma el mensaje de pedido personalizado
  *   POST /api/custom-previews imagen de referencia con IA (requiere cuenta)
  *   /api/auth/*               cuentas para la IA (ver routes/auth.js)
+ *   /api/admin/*              compras y ventas de la administradora (ver routes/admin.js)
  *
  * Los pedidos no guardan datos personales: la API solo construye el mensaje
  * y el cliente continúa la conversación directamente en WhatsApp. Las cuentas
@@ -33,11 +34,13 @@ import {
   requireObject,
 } from '../middleware/validate.js';
 import { createAuthRouter, loadUser, sameOrigin } from './auth.js';
+import { createAdminRouter } from './admin.js';
 
-export function createApiRouter({ catalog, aiPreview, accounts, aiPerIpLimit = config.ai.perIpLimit, registerPerIp }) {
+export function createApiRouter({ catalog, aiPreview, accounts, ledger, photos, adminEmails, aiPerIpLimit = config.ai.perIpLimit, registerPerIp }) {
   const router = Router();
 
-  router.use('/auth', createAuthRouter({ accounts, registerPerIp }));
+  router.use('/auth', createAuthRouter({ accounts, registerPerIp, adminEmails }));
+  router.use('/admin', createAdminRouter({ accounts, ledger, catalog, photos, adminEmails }));
 
   // La IA cuesta dinero. El límite real es por cuenta (accounts.reserve);
   // este es un respaldo por IP contra quien crea varias cuentas.

@@ -95,6 +95,28 @@ Cada sección tiene su propia dirección y se muestra sola: `/` (inicio), `/prod
 `/personaliza` y `/contacto`. El botón Atrás del navegador funciona entre ellas.
 `/personaliza?base=pinguino` abre el formulario partiendo de ese diseño.
 
+## Panel de la administradora (`/admin`)
+
+Página privada para llevar las cuentas del negocio:
+
+- **Compras:** qué compraste (limpiapipas, ojitos, argollas…), para qué llavero (o «General» si sirve para varios), cantidad, a cómo, total, dónde y una nota. Si escribes «a cómo», el total se calcula solo, y al revés.
+- **Ventas:** qué llavero (o un personalizado), cantidad, cuánto recibiste, cliente y nota. El precio del catálogo se llena solo.
+- **Resumen:** invertido, recibido y ganancia, en total y por llavero. «Ver» filtra todo por un llavero.
+- **Llaveros:** la ficha de cada llavero (del catálogo o uno nuevo) con lo que lleva uno solo: material, color, cantidad, unidad y precio por unidad (se llena solo si ya compraste ese material). Muestra el costo por llavero, la ganancia por cada uno y calcula cuánto material necesitas para hacer varios.
+  - Cada ficha puede llevar una **foto** de cómo queda (se achica en el navegador y se guarda en Supabase Storage, balde público «fichas», que se crea solo). Las del catálogo muestran su foto del catálogo si no subes otra.
+  - Un llavero **nuevo** (fuera del catálogo) entra solo a las cuentas: aparece en compras, ventas y «Por llavero», con el precio de venta que le pongas. Si ya tiene compras o ventas, no se deja borrar.
+- Cada registro se puede corregir o borrar.
+- Desde la página normal, el menú de tu cuenta muestra **«Mis cuentas»** (solo a las administradoras).
+
+**Cómo activarlo:**
+
+1. Correr de nuevo [`backend/supabase/schema.sql`](backend/supabase/schema.sql) en el SQL Editor de Supabase (crea las tablas `compras`, `ventas` y `recetas`; no borra nada).
+2. Poner tu correo en `ADMIN_EMAILS` (en `backend/.env` y en el panel de Render). Pueden ser varios, separados por coma.
+3. Entrar a `/admin` con esa misma cuenta del sitio (correo y contraseña, o Google).
+   Para que Google vuelva al panel, agrega `https://tu-sitio/admin` en Supabase → Authentication → URL Configuration → Redirect URLs.
+
+Las tablas solo se pueden leer con la clave secreta del servidor. Una cuenta que no está en `ADMIN_EMAILS` ve «Esta cuenta no es administradora».
+
 ## Imagen de referencia con IA (Personaliza)
 
 En «Personaliza», el botón **«Ver cómo podría quedar»** crea una imagen del llavero con la API

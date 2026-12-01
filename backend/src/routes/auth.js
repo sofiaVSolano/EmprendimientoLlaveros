@@ -9,7 +9,7 @@
  *   POST /api/auth/session   { access_token, refresh_token } → sesión que llega
  *                            en el enlace del correo o al volver de Google
  *   POST /api/auth/password  { password } → contraseña nueva (tras el enlace de recuperación)
- *   GET  /api/auth/google    lleva a entrar con Google
+ *   GET  /api/auth/google    lleva a entrar con Google (?volver=admin → vuelve a /admin)
  *   POST /api/auth/logout
  *
  * Los tokens viajan en cookies HttpOnly + SameSite=Lax limitadas a /api:
@@ -19,6 +19,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { config } from '../config/index.js';
 import { requireObject } from '../middleware/validate.js';
+import { makeIsAdmin } from './admin.js';
 
 export const ACCESS_COOKIE = 'llv_at';
 export const REFRESH_COOKIE = 'llv_rt';
@@ -90,15 +91,17 @@ export function sameOrigin(req, res, next) {
 /** Dirección pública del sitio, para los enlaces de los correos y de Google. */
 export const siteUrl = (req) => config.publicUrl || `${req.protocol}://${req.host}`;
 
-export function createAuthRouter({ accounts, registerPerIp = config.accounts.registerPerIp }) {
+export function createAuthRouter({ accounts, registerPerIp = config.accounts.registerPerIp, adminEmails }) {
   const router = Router();
+  const isAdmin = makeIsAdmin(adminEmails);
   const backTo = (req) => `${siteUrl(req)}/personaliza`;
 
   const me = async (user) => {
     if (!user) return { user: null, ai: null };
     let ai = null;
     try { ai = await accounts.quota(user.id); } catch { /* la cuota no está disponible: se avisa en la página */ }
-    return { user: { email: user.email, provider: user.provider }, ai };
+    // admin: true solo para ADMIN_EMAILS → el menú muestra «Mis cuentas» (/admin).
+    return { user: { email: user.email, provider: user.provider, ...(isAdmin(user) ? { admin: true } : {}) }, ai };
   };
 
   const limiter = (windowMs, limit, message, code, extra = {}) => rateLimit({
@@ -174,8 +177,10 @@ export function createAuthRouter({ accounts, registerPerIp = config.accounts.reg
     res.json(await me(req.user));
   });
 
+  // ?volver=admin: al terminar con Google, vuelve al panel en vez de a Personaliza.
   router.get('/google', (req, res) => {
-    res.redirect(302, accounts.oauthUrl('google', backTo(req)));
+    const to = req.query.volver === 'admin' ? `${siteUrl(req)}/admin` : backTo(req);
+    res.redirect(302, accounts.oauthUrl('google', to));
   });
 
   router.post('/logout', async (req, res) => {
