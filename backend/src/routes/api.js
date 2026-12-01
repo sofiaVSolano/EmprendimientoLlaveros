@@ -8,7 +8,7 @@
  *   POST /api/custom-orders   arma el mensaje de pedido personalizado
  *   POST /api/custom-previews imagen de referencia con IA (requiere cuenta)
  *   /api/auth/*               cuentas para la IA (ver routes/auth.js)
- *   /api/admin/*              compras y ventas de la administradora (ver routes/admin.js)
+ *   /api/admin/*              ventas y fichas de la administradora (ver routes/admin.js)
  *
  * Los pedidos no guardan datos personales: la API solo construye el mensaje
  * y el cliente continúa la conversación directamente en WhatsApp. Las cuentas

@@ -1,9 +1,10 @@
 /**
- * Panel de la administradora (/admin): compras de materiales y ventas.
+ * Panel de la administradora (/admin): ventas y fichas de llaveros.
  *
  * - Entra con la misma cuenta del sitio (correo + contraseña o Google).
- * - Muestra lo invertido, lo recibido y la ganancia, en total y por llavero.
- * - Registra, corrige y borra compras y ventas (todo pasa por /api/admin).
+ * - Muestra el costo (según la ficha de cada llavero), lo recibido y la
+ *   ganancia, en total y por llavero.
+ * - Registra, corrige y borra ventas y fichas (todo pasa por /api/admin).
  */
 import { $, $$, h } from './lib/dom.js';
 import { formatPrice } from './lib/format.js';
@@ -35,8 +36,8 @@ async function request(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-const KINDS = ['compras', 'ventas'];
-const state = { productos: [], compras: [], ventas: [], recetas: [], resumen: null, hoy: '', filtro: '', tab: 'compras', editing: { compras: null, ventas: null, recetas: null } };
+const KINDS = ['ventas'];
+const state = { productos: [], ventas: [], recetas: [], resumen: null, hoy: '', filtro: '', tab: 'ventas', editing: { ventas: null, recetas: null } };
 
 // ── Utilidades ──────────────────────────────────────────────────────────
 const money = (n) => formatPrice(Math.round(Number(n) || 0));
@@ -149,12 +150,12 @@ const toneOf = (n) => (n > 0 ? 'is-up' : n < 0 ? 'is-down' : '');
 
 function renderStats() {
   const all = state.resumen;
-  const r = state.filtro ? all.porProducto.find((x) => x.producto === state.filtro) ?? { invertido: 0, recibido: 0, vendidos: 0, ganancia: 0 } : all;
+  const r = state.filtro ? all.porProducto.find((x) => x.producto === state.filtro) ?? { costo: 0, recibido: 0, vendidos: 0, ganancia: 0 } : all;
   const margin = r.recibido > 0 ? Math.round((r.ganancia / r.recibido) * 100) : null;
   $('[data-stats]').replaceChildren(
-    stat('Invertido', money(r.invertido), { note: 'en materiales' }),
+    stat('Costo', money(r.costo), { note: 'materiales de lo vendido' }),
     stat('Recibido', money(r.recibido), { note: `${qty(r.vendidos)} llavero${r.vendidos === 1 ? '' : 's'} vendido${r.vendidos === 1 ? '' : 's'}` }),
-    stat(r.ganancia < 0 ? 'Falta por recuperar' : 'Ganancia', signedMoney(r.ganancia), {
+    stat(r.ganancia < 0 ? 'Pérdida' : 'Ganancia', signedMoney(r.ganancia), {
       tone: toneOf(r.ganancia),
       note: margin === null ? 'aún sin ventas' : `${margin}% de lo recibido`,
     }),
@@ -163,10 +164,10 @@ function renderStats() {
 
 function renderSummary() {
   const table = $('[data-summary]');
-  const rows = state.resumen.porProducto.filter((r) => r.invertido || r.recibido || r.producto !== 'general');
+  const rows = state.resumen.porProducto.filter((r) => r.recibido || r.producto !== 'general');
   $('tbody', table).replaceChildren(...rows.map((r) => h('tr', { class: state.filtro === r.producto ? 'is-active' : null },
     h('th', { scope: 'row' }, h('button', { type: 'button', class: 'adm-link', onclick: () => setFilter(state.filtro === r.producto ? '' : r.producto) }, r.nombre)),
-    h('td', {}, money(r.invertido)),
+    h('td', {}, r.vendidos && !r.costoUnitario && r.producto !== 'general' ? 'sin ficha' : money(r.costo)),
     h('td', {}, money(r.recibido)),
     h('td', { class: toneOf(r.ganancia) }, signedMoney(r.ganancia)),
     h('td', {}, qty(r.vendidos)),
@@ -174,11 +175,16 @@ function renderSummary() {
   const t = state.resumen;
   $('tfoot', table).replaceChildren(h('tr', {},
     h('th', { scope: 'row' }, 'Total'),
-    h('td', {}, money(t.invertido)),
+    h('td', {}, money(t.costo)),
     h('td', {}, money(t.recibido)),
     h('td', { class: toneOf(t.ganancia) }, signedMoney(t.ganancia)),
     h('td', {}, qty(t.vendidos)),
   ));
+  // Vendidos sin ficha: su costo cuenta como 0 y la ganancia sale de más.
+  const warn = $('[data-sin-costo]');
+  const missing = t.sinCosto ?? [];
+  warn.hidden = !missing.length;
+  warn.textContent = missing.length ? `Sin ficha con precios: ${missing.join(', ')}. Su costo cuenta como $0 hasta que anotes sus materiales en «Llaveros».` : '';
 }
 
 function renderFilter() {
@@ -198,17 +204,8 @@ function setFilter(value) {
 $('[data-filter]').addEventListener('change', (e) => setFilter(e.target.value));
 
 // ── Listas ──────────────────────────────────────────────────────────────
-function describe(kind, row) {
+function describe(row) {
   const product = productName(row.producto_id);
-  if (kind === 'compras') {
-    const unit = row.cantidad > 0 ? Number(row.total) / Number(row.cantidad) : 0;
-    return {
-      title: row.elemento,
-      tag: product ?? 'General',
-      meta: [`${qty(row.cantidad)} ${row.unidad}`, `a ${formatPrice(Math.round(unit * 100) / 100)} c/u`, row.proveedor, row.nota].filter(Boolean).join(' · '),
-      amount: `−${money(row.total)}`,
-    };
-  }
   return {
     title: product ?? row.descripcion ?? 'Personalizado',
     tag: product ? (row.descripcion || null) : 'Personalizado',
@@ -223,17 +220,17 @@ function renderLists() {
     $(`[data-count="${kind}"]`).textContent = `(${rows.length})`;
     const list = $(`[data-list="${kind}"]`);
     if (!rows.length) {
-      list.replaceChildren(h('li', { class: 'adm-empty' }, state.filtro ? 'Nada registrado para este llavero.' : kind === 'compras' ? 'Aún no hay compras. Registra la primera ←' : 'Aún no hay ventas. ¡A vender! ✿'));
+      list.replaceChildren(h('li', { class: 'adm-empty' }, state.filtro ? 'Nada registrado para este llavero.' : 'Aún no hay ventas. ¡A vender! ✿'));
       continue;
     }
     list.replaceChildren(...rows.map((row) => {
-      const d = describe(kind, row);
+      const d = describe(row);
       return h('li', { class: `adm-row ${state.editing[kind] === row.id ? 'is-editing' : ''}` },
         h('div', { class: 'adm-row__main' },
           h('span', { class: 'adm-row__date' }, fmtDate(row.fecha)),
           h('b', { class: 'adm-row__title' }, d.title, d.tag ? h('span', { class: 'adm-tag' }, d.tag) : null),
           d.meta ? h('span', { class: 'adm-row__meta' }, d.meta) : null),
-        h('b', { class: `adm-row__amount ${kind === 'compras' ? 'is-out' : 'is-in'}` }, d.amount),
+        h('b', { class: 'adm-row__amount is-in' }, d.amount),
         h('div', { class: 'adm-row__actions' },
           h('button', { type: 'button', class: 'adm-icon-btn', onclick: () => startEdit(kind, row), 'aria-label': `Editar ${d.title}` }, 'Editar'),
           h('button', { type: 'button', class: 'adm-icon-btn adm-icon-btn--danger', onclick: () => remove(kind, row, d.title), 'aria-label': `Borrar ${d.title}` }, 'Borrar')),
@@ -260,7 +257,7 @@ const formOf = (kind) => $(`[data-form="${kind}"]`);
 function fillProducts() {
   for (const select of $$('select[data-products]')) {
     const current = select.value;
-    // Los llaveros nuevos (con ficha) también entran en compras y ventas; la ficha solo enlaza al catálogo.
+    // Los llaveros nuevos (con ficha) también entran en ventas; la ficha solo enlaza al catálogo.
     const list = 'catalogOnly' in select.dataset ? state.productos.filter((p) => !p.ficha) : state.productos;
     select.replaceChildren(
       h('option', { value: 'general' }, select.dataset.products),
@@ -268,9 +265,6 @@ function fillProducts() {
     );
     if (current) select.value = current;
   }
-  // Sugerencias: lo que ya se ha comprado antes.
-  const seen = [...new Set(state.compras.map((c) => c.elemento))].slice(0, 50);
-  $('[data-elementos]').replaceChildren(...seen.map((v) => h('option', { value: v })));
 }
 
 /** Cantidad × «a cómo» ↔ total: se calcula el que la persona no está escribiendo. */
@@ -290,7 +284,7 @@ function wireMath(form, kind) {
   form.unitario.addEventListener('input', () => { lead = 'unitario'; sync(); });
   form.total.addEventListener('input', () => { lead = 'total'; sync(); });
   form.cantidad.addEventListener('input', sync);
-  if (kind === 'ventas') {
+  {
     const custom = $('[data-only-custom]', form);
     const onProduct = () => {
       const p = state.productos.find((x) => x.id === form.producto.value);
@@ -313,16 +307,12 @@ function resetForm(kind) {
   form.reset();
   form.fecha.value = state.hoy;
   form.fecha.max = state.hoy;
-  if (kind === 'ventas') {
-    // Por defecto, el primer llavero del catálogo con su precio.
-    form.producto.value = state.productos.find((p) => p.disponible)?.id ?? 'general';
-    form.onProductChange();
-  } else {
-    form.producto.value = state.filtro && state.filtro !== 'general' ? state.filtro : 'general';
-  }
+  // Por defecto, el primer llavero del catálogo con su precio.
+  form.producto.value = state.productos.find((p) => p.disponible)?.id ?? 'general';
+  form.onProductChange();
   form.setLead('unitario');
-  $('[data-form-title]', form).textContent = kind === 'compras' ? 'Nueva compra' : 'Nueva venta';
-  $('[data-submit]', form).textContent = kind === 'compras' ? 'Guardar compra' : 'Guardar venta';
+  $('[data-form-title]', form).textContent = 'Nueva venta';
+  $('[data-submit]', form).textContent = 'Guardar venta';
   $('[data-cancel]', form).hidden = true;
   clearErrors(form);
 }
@@ -339,8 +329,8 @@ function startEdit(kind, row) {
   }
   form.unitario.value = String(Math.round((Number(row.total) / Number(row.cantidad)) * 100) / 100);
   form.setLead('total');
-  if (kind === 'ventas') form.onProductChange();
-  $('[data-form-title]', form).textContent = kind === 'compras' ? 'Corregir compra' : 'Corregir venta';
+  form.onProductChange();
+  $('[data-form-title]', form).textContent = 'Corregir venta';
   $('[data-submit]', form).textContent = 'Guardar cambios';
   $('[data-cancel]', form).hidden = false;
   renderLists();
@@ -362,13 +352,13 @@ function wireForm(kind) {
     clearErrors(form);
     const body = Object.fromEntries(new FormData(form));
     delete body.unitario;
-    if (kind === 'ventas' && body.producto !== 'general') body.descripcion = '';
+    if (body.producto !== 'general') body.descripcion = '';
     const button = $('[data-submit]', form);
     button.disabled = true;
     const id = state.editing[kind];
     try {
       await request(id ? `/admin/${kind}/${id}` : `/admin/${kind}`, { method: id ? 'PUT' : 'POST', body });
-      status(id ? 'Cambios guardados ✓' : kind === 'compras' ? 'Compra guardada ✓' : 'Venta guardada ✓');
+      status(id ? 'Cambios guardados ✓' : 'Venta guardada ✓');
       resetForm(kind);
       await load();
       form.elements[2]?.focus();
@@ -399,11 +389,16 @@ const fmtUnit = (n) => formatPrice(Math.round(Number(n) * 100) / 100);
 /** Nombre del llavero del catálogo (o '' si es uno nuevo). */
 const catalogName = (id) => state.productos.find((p) => p.id === id)?.nombre ?? '';
 
-/** Precio por unidad de un material según la compra más reciente con ese nombre. */
-function priceFromPurchases(material, color) {
-  const names = [material, `${material} ${color}`, `${material} ${color}s`].map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const hit = state.compras.find((c) => names.includes(c.elemento.trim().toLowerCase()));
-  return hit && Number(hit.cantidad) > 0 ? Math.round((Number(hit.total) / Number(hit.cantidad)) * 100) / 100 : null;
+/** Precio por unidad de un material según otra ficha que ya lo tenga (mismo material y color). */
+function priceFromRecipes(material, color) {
+  const key = (m, c) => `${String(m ?? '').trim().toLowerCase()}|${String(c ?? '').trim().toLowerCase()}`;
+  const want = key(material, color);
+  if (want.startsWith('|')) return null;
+  for (const r of state.recetas ?? []) {
+    const hit = r.materiales.find((m) => hasCost(m) && key(m.material, m.color) === want);
+    if (hit) return Number(hit.costo);
+  }
+  return null;
 }
 
 function materialRow(m = {}) {
@@ -420,11 +415,11 @@ function materialRow(m = {}) {
       updateRecipeCost();
     } }, '×'),
   );
-  // Si ya compraste ese material, el precio por unidad se llena solo.
+  // Si otra ficha ya tiene ese material con precio, se llena solo.
   const costo = $('[name="costo"]', row);
   const suggest = () => {
     if (costo.value && !costo.dataset.auto) return;
-    const p = priceFromPurchases($('[name="material"]', row).value, $('[name="color"]', row).value);
+    const p = priceFromRecipes($('[name="material"]', row).value, $('[name="color"]', row).value);
     costo.value = p === null ? '' : String(p);
     costo.dataset.auto = p === null ? '' : '1';
     updateRecipeCost();
@@ -707,7 +702,6 @@ function fillRecipeLists() {
   const mats = new Set(['Limpiapipas', 'Ojitos', 'Argolla', 'Pompón', 'Cadena']);
   const colors = new Set(COLORES_BASE);
   for (const r of state.recetas ?? []) for (const m of r.materiales) { mats.add(m.material); if (m.color) colors.add(m.color); }
-  for (const c of state.compras) mats.add(c.elemento);
   $('[data-materiales-list]').replaceChildren(...[...mats].slice(0, 80).map((v) => h('option', { value: v })));
   $('[data-colores-list]').replaceChildren(...[...colors].map((v) => h('option', { value: v })));
 }

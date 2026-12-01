@@ -109,23 +109,22 @@ test('Subir la foto de una ficha: solo imágenes de verdad, y la ficha solo acep
   assert.equal(sniffImage(Buffer.from('hola mundo, nada')), null);
 });
 
-test('Un llavero nuevo entra solo a las cuentas: compras, ventas, resumen y precio de venta', async () => {
+test('Un llavero nuevo entra solo a las cuentas: ventas, resumen, costo y precio de venta', async () => {
   const created = await (await call('/recetas', { method: 'POST', body: { nombre: 'Gatito', precio: 7000, materiales: [{ material: 'Limpiapipas', color: 'Naranja', cantidad: 5, costo: 100 }] } })).json();
   const id = `ficha-${created.id}`;
   let data = await (await call('/cuentas')).json();
   const gatito = data.productos.find((p) => p.id === id);
   assert.deepEqual([gatito.nombre, gatito.precio, gatito.ficha], ['Gatito', 7000, true]);
 
-  assert.equal((await call('/compras', { method: 'POST', body: { producto: id, elemento: 'Limpiapipas naranja', cantidad: 20, total: 2000 } })).status, 201);
   assert.equal((await call('/ventas', { method: 'POST', body: { producto: id, cantidad: 2, total: 14000 } })).status, 201);
   assert.equal((await (await call('/ventas', { method: 'POST', body: { producto: 'ficha-999999', cantidad: 1, total: 1 } })).json()).field, 'producto');
 
   data = await (await call('/cuentas')).json();
   const row = data.resumen.porProducto.find((r) => r.producto === id);
-  assert.deepEqual([row.nombre, row.invertido, row.recibido, row.ganancia, row.vendidos], ['Gatito', 2000, 14000, 12000, 2]);
+  assert.deepEqual([row.nombre, row.costoUnitario, row.costo, row.recibido, row.ganancia, row.vendidos], ['Gatito', 500, 1000, 14000, 13000, 2]);
 
   const del = await call(`/recetas/${created.id}`, { method: 'DELETE' });
-  assert.equal(del.status, 409, 'con compras o ventas no se borra');
+  assert.equal(del.status, 409, 'con ventas no se borra');
   assert.equal((await del.json()).code, 'ficha_en_uso');
 });
 

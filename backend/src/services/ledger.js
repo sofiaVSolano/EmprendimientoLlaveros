@@ -1,7 +1,7 @@
 /**
- * Cuentas del negocio para el panel /admin: compras de materiales y ventas.
+ * Cuentas del negocio para el panel /admin: ventas y fichas de llaveros.
  *
- * Los datos viven en las tablas public.compras y public.ventas de Supabase
+ * Los datos viven en las tablas public.ventas y public.recetas de Supabase
  * (ver supabase/schema.sql). Solo el servidor, con la clave secreta, las lee
  * o escribe; el navegador pasa siempre por /api/admin (routes/admin.js).
  *
@@ -18,12 +18,12 @@ export class LedgerError extends Error {
   }
 }
 
-/** Producto «sin llavero»: materiales generales (compras) o personalizados (ventas). */
+/** Producto «sin llavero»: ventas de personalizados. */
 export const GENERAL = 'general';
 const MAX_MONEY = 1_000_000_000; // mil millones de pesos: más que eso es un error de tecleo
 const ROW_LIMIT = 5000;
-const TABLES = { compras: 'compras', ventas: 'ventas', recetas: 'recetas' };
-const ORDER = { compras: 'fecha.desc,id.desc', ventas: 'fecha.desc,id.desc', recetas: 'nombre.asc,id.asc' };
+const TABLES = { ventas: 'ventas', recetas: 'recetas' };
+const ORDER = { ventas: 'fecha.desc,id.desc', recetas: 'nombre.asc,id.asc' };
 const MAX_MATERIALS = 30;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -57,7 +57,7 @@ export const fichaId = (recipeId) => `ficha-${recipeId}`;
 export const isFichaId = (id) => /^ficha-\d{1,15}$/.test(id ?? '');
 
 /**
- * Llavero de una compra o venta: uno del catálogo o, si se pasa `fichas`
+ * Llavero de una venta: uno del catálogo o, si se pasa `fichas`
  * (ids «ficha-N» existentes), uno nuevo que solo tiene su ficha.
  */
 function cleanProduct(value, catalog, fichas = null) {
@@ -70,21 +70,6 @@ function cleanProduct(value, catalog, fichas = null) {
   // Se aceptan también llaveros que ya no están a la venta: siguen teniendo historia.
   if (!catalog.has(id)) throw new ValidationError('Ese llavero no está en el catálogo.', 'producto');
   return id;
-}
-
-/** Limpia una compra que llega del formulario. */
-export function cleanPurchase(raw, { catalog, today, fichas }) {
-  const body = requireObject(raw);
-  return {
-    fecha: cleanDate(body.fecha, today),
-    producto_id: cleanProduct(body.producto, catalog, fichas),
-    elemento: cleanText(body.elemento, { field: 'elemento', max: 80, required: true }),
-    cantidad: cleanNumber(body.cantidad, { field: 'cantidad', label: 'la cantidad', min: 0.01, max: 1_000_000 }),
-    unidad: cleanText(body.unidad, { field: 'unidad', max: 30 }) || 'unidades',
-    total: Math.round(cleanNumber(body.total, { field: 'total', label: 'cuánto pagaste', min: 0, max: MAX_MONEY })),
-    proveedor: cleanText(body.proveedor, { field: 'proveedor', max: 80 }),
-    nota: cleanText(body.nota, { field: 'nota', max: 300 }),
-  };
 }
 
 /** Limpia una venta que llega del formulario. */
@@ -155,19 +140,27 @@ export const recipeCost = (materiales) =>
 
 /**
  * Totales por llavero y del negocio.
- * Las compras «generales» (para varios llaveros) se suman al total invertido
- * pero no a un llavero en particular.
+ * El costo sale de la ficha de cada llavero: lo que cuesta hacer uno
+ * (materiales × precio) por cada llavero vendido. Ganancia = recibido − costo.
+ * Los personalizados y los llaveros sin ficha no tienen costo calculado.
  */
-export function summarize(compras, ventas, products) {
+export function summarize(recetas, ventas, products) {
   const names = new Map(products.map((p) => [p.id, p.name]));
+  // Costo de UN llavero según su ficha (si hay varias, manda la primera).
+  const unitCost = new Map();
+  for (const r of recetas ?? []) {
+    const id = r.producto_id ?? fichaId(r.id);
+    if (!unitCost.has(id)) unitCost.set(id, Math.round(recipeCost(r.materiales ?? [])));
+  }
   const rows = new Map();
   const row = (id) => {
     const key = id ?? GENERAL;
     if (!rows.has(key)) {
       rows.set(key, {
         producto: key,
-        nombre: id ? names.get(id) ?? id : 'General / personalizados',
-        invertido: 0,
+        nombre: id ? names.get(id) ?? id : 'Personalizados',
+        costoUnitario: id ? unitCost.get(id) ?? null : null,
+        costo: 0,
         recibido: 0,
         vendidos: 0,
       });
@@ -176,17 +169,19 @@ export function summarize(compras, ventas, products) {
   };
   // Primero todos los del catálogo, en su orden, aunque no tengan movimientos.
   for (const p of products) row(p.id);
-  for (const c of compras) row(c.producto_id).invertido += Number(c.total);
   for (const v of ventas) {
     const r = row(v.producto_id);
     r.recibido += Number(v.total);
     r.vendidos += Number(v.cantidad);
+    r.costo += (r.costoUnitario ?? 0) * Number(v.cantidad);
   }
-  const porProducto = [...rows.values()].map((r) => ({ ...r, ganancia: r.recibido - r.invertido }));
-  const invertido = porProducto.reduce((s, r) => s + r.invertido, 0);
+  const porProducto = [...rows.values()].map((r) => ({ ...r, ganancia: r.recibido - r.costo }));
+  const costo = porProducto.reduce((s, r) => s + r.costo, 0);
   const recibido = porProducto.reduce((s, r) => s + r.recibido, 0);
   const vendidos = porProducto.reduce((s, r) => s + r.vendidos, 0);
-  return { invertido, recibido, ganancia: recibido - invertido, vendidos, porProducto };
+  // Vendidos sin ficha con precios: su ganancia está inflada; el panel lo avisa.
+  const sinCosto = porProducto.filter((r) => r.producto !== GENERAL && r.vendidos > 0 && !r.costoUnitario).map((r) => r.nombre);
+  return { costo, recibido, ganancia: recibido - costo, vendidos, sinCosto, porProducto };
 }
 
 /** Fecha de hoy en Colombia (YYYY-MM-DD). */

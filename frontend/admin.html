@@ -76,11 +76,12 @@
 
       <section class="adm-card adm-table-card" aria-labelledby="por-llavero">
         <h2 class="adm-h2" id="por-llavero">Por llavero</h2>
-        <p class="t-small adm-muted">Las compras «generales» (limpiapipas que sirven para varios llaveros) cuentan en el total, no en un llavero.</p>
+        <p class="t-small adm-muted">El costo sale de la ficha de cada llavero (pestaña «Llaveros»): lo que cuesta hacer uno × los que vendiste.</p>
+        <p class="adm-warn t-small" data-sin-costo hidden></p>
         <div class="adm-scroll">
           <table class="adm-table" data-summary>
             <thead>
-              <tr><th scope="col">Llavero</th><th scope="col">Invertido</th><th scope="col">Recibido</th><th scope="col">Ganancia</th><th scope="col">Vendidos</th></tr>
+              <tr><th scope="col">Llavero</th><th scope="col">Costo</th><th scope="col">Recibido</th><th scope="col">Ganancia</th><th scope="col">Vendidos</th></tr>
             </thead>
             <tbody></tbody>
             <tfoot></tfoot>
@@ -89,73 +90,12 @@
       </section>
 
       <div class="adm-tabs" role="tablist" aria-label="Registros">
-        <button class="adm-tab" role="tab" type="button" id="tab-compras" aria-controls="panel-compras" aria-selected="true" data-tab="compras">Compras <span data-count="compras"></span></button>
-        <button class="adm-tab" role="tab" type="button" id="tab-ventas" aria-controls="panel-ventas" aria-selected="false" tabindex="-1" data-tab="ventas">Ventas <span data-count="ventas"></span></button>
+        <button class="adm-tab" role="tab" type="button" id="tab-ventas" aria-controls="panel-ventas" aria-selected="true" data-tab="ventas">Ventas <span data-count="ventas"></span></button>
         <button class="adm-tab" role="tab" type="button" id="tab-recetas" aria-controls="panel-recetas" aria-selected="false" tabindex="-1" data-tab="recetas">Llaveros <span data-count="recetas"></span></button>
       </div>
 
-      <!-- Compras -->
-      <section class="adm-split" role="tabpanel" id="panel-compras" aria-labelledby="tab-compras" data-panel="compras">
-        <form class="adm-card adm-form" data-form="compras" novalidate>
-          <h2 class="adm-h2" data-form-title>Nueva compra</h2>
-          <div class="field-row">
-            <label class="field">
-              <span class="field__label">Fecha</span>
-              <input name="fecha" type="date" required>
-            </label>
-            <label class="field">
-              <span class="field__label">¿Para qué llavero?</span>
-              <select name="producto" data-products="General (varios llaveros)"></select>
-            </label>
-          </div>
-          <label class="field">
-            <span class="field__label">¿Qué compraste? <b aria-hidden="true">*</b></span>
-            <input name="elemento" maxlength="80" required placeholder="Ej: limpiapipas amarillos, ojitos móviles, argollas" list="elementos-usados" autocomplete="off">
-            <datalist id="elementos-usados" data-elementos></datalist>
-          </label>
-          <div class="field-row field-row--3">
-            <label class="field">
-              <span class="field__label">Cantidad <b aria-hidden="true">*</b></span>
-              <input name="cantidad" type="number" inputmode="decimal" min="0.01" step="any" required>
-            </label>
-            <label class="field">
-              <span class="field__label">Unidad</span>
-              <input name="unidad" maxlength="30" placeholder="unidades" list="unidades">
-              <datalist id="unidades"><option value="unidades"><option value="paquetes"><option value="metros"><option value="pares"></datalist>
-            </label>
-            <label class="field">
-              <span class="field__label">¿A cómo? (c/u)</span>
-              <input name="unitario" type="number" inputmode="decimal" min="0" step="any" placeholder="$">
-            </label>
-          </div>
-          <label class="field">
-            <span class="field__label">Total que pagaste <b aria-hidden="true">*</b></span>
-            <input name="total" type="number" inputmode="numeric" min="0" step="1" required placeholder="$">
-          </label>
-          <div class="field-row">
-            <label class="field">
-              <span class="field__label">¿Dónde?</span>
-              <input name="proveedor" maxlength="80" placeholder="Tienda o proveedor">
-            </label>
-            <label class="field">
-              <span class="field__label">Nota</span>
-              <input name="nota" maxlength="300">
-            </label>
-          </div>
-          <p class="adm-error" data-form-error role="alert" hidden></p>
-          <div class="adm-actions">
-            <button class="btn btn--ink" type="submit" data-submit>Guardar compra</button>
-            <button class="btn btn--sm btn--ghost" type="button" data-cancel hidden>Cancelar</button>
-          </div>
-        </form>
-        <div class="adm-card adm-list-card">
-          <h2 class="adm-h2">Compras registradas</h2>
-          <ul class="adm-list" data-list="compras"></ul>
-        </div>
-      </section>
-
       <!-- Ventas -->
-      <section class="adm-split" role="tabpanel" id="panel-ventas" aria-labelledby="tab-ventas" data-panel="ventas" hidden>
+      <section class="adm-split" role="tabpanel" id="panel-ventas" aria-labelledby="tab-ventas" data-panel="ventas">
         <form class="adm-card adm-form" data-form="ventas" novalidate>
           <h2 class="adm-h2" data-form-title>Nueva venta</h2>
           <div class="field-row">
@@ -212,7 +152,7 @@
       <section class="adm-split adm-split--wide" role="tabpanel" id="panel-recetas" aria-labelledby="tab-recetas" data-panel="recetas" hidden>
         <form class="adm-card adm-form" data-recipe-form novalidate>
           <h2 class="adm-h2" data-form-title>Nuevo llavero</h2>
-          <p class="t-small adm-muted">Anota lo que lleva <b>un</b> llavero. Abajo te calculo cuánto necesitas para hacer varios.</p>
+          <p class="t-small adm-muted">Anota lo que lleva <b>un</b> llavero y a cómo te salió cada material: de ahí sale el costo en las cuentas. Abajo te calculo cuánto necesitas para hacer varios.</p>
           <div class="field-row">
             <label class="field">
               <span class="field__label">¿Es del catálogo?</span>

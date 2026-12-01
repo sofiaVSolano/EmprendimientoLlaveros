@@ -1,17 +1,17 @@
 /**
- * Panel de la administradora: compras de materiales, ventas y fichas de llaveros.
+ * Panel de la administradora: ventas y fichas de llaveros.
  *
  *   GET    /api/admin/me             ¿la sesión actual es de una administradora?
- *   GET    /api/admin/cuentas        compras, ventas, fichas, llaveros y el resumen
- *   POST   /api/admin/compras        registra una compra
- *   PUT    /api/admin/compras/:id    la corrige
- *   DELETE /api/admin/compras/:id    la borra
- *   (lo mismo para /api/admin/ventas y /api/admin/recetas: la ficha de
- *   materiales de cada llavero)
+ *   GET    /api/admin/cuentas        ventas, fichas, llaveros y el resumen
+ *   POST   /api/admin/ventas         registra una venta
+ *   PUT    /api/admin/ventas/:id     la corrige
+ *   DELETE /api/admin/ventas/:id     la borra
+ *   (lo mismo para /api/admin/recetas: la ficha de materiales de cada
+ *   llavero, de donde sale el costo de cada uno)
  *   POST   /api/admin/fotos          sube la foto de una ficha (bytes de la imagen) → { url }
  *
  * Una ficha de un llavero nuevo (fuera del catálogo) entra a las cuentas
- * como «ficha-N»: se le pueden anotar compras y ventas como a cualquier otro.
+ * como «ficha-N»: se le pueden anotar ventas como a cualquier otro.
  *
  * Solo entran las cuentas cuyo correo está en ADMIN_EMAILS (y confirmado).
  * Se usa la misma sesión del sitio (cookies HttpOnly, ver routes/auth.js).
@@ -19,7 +19,7 @@
 import express, { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { config } from '../config/index.js';
-import { LedgerError, cleanPurchase, cleanRecipe, cleanSale, fichaId, isFichaId, summarize, todayIn } from '../services/ledger.js';
+import { LedgerError, cleanRecipe, cleanSale, fichaId, isFichaId, summarize, todayIn } from '../services/ledger.js';
 import { PHOTO_MAX_BYTES } from '../services/photos.js';
 import { loadUser, sameOrigin } from './auth.js';
 
@@ -71,23 +71,21 @@ export function createAdminRouter({ accounts, ledger, catalog, photos, adminEmai
     ...(recetas ?? []).filter((r) => !r.producto_id).map((r) => ({ id: fichaId(r.id), nombre: r.nombre, precio: r.precio ?? null, disponible: true, foto: r.foto ?? '', ficha: true })),
   ];
 
-  /** Ids «ficha-N» que existen ahora (para validar compras y ventas de llaveros nuevos). */
+  /** Ids «ficha-N» que existen ahora (para validar ventas de llaveros nuevos). */
   const currentFichas = async () => new Set(products(await ledger.list('recetas')).filter((p) => p.ficha).map((p) => p.id));
 
   router.get('/cuentas', async (_req, res) => {
     // Las fichas son lo más nuevo: si falta su tabla (schema.sql sin correr), el resto sigue andando.
-    const [compras, ventas, recetas] = await Promise.all([
-      ledger.list('compras'),
+    const [ventas, recetas] = await Promise.all([
       ledger.list('ventas'),
       ledger.list('recetas').catch(() => null),
     ]);
     const productos = products(recetas);
     res.json({
       productos,
-      compras,
       ventas,
       recetas,
-      resumen: summarize(compras, ventas, productos.map((p) => ({ id: p.id, name: p.nombre }))),
+      resumen: summarize(recetas, ventas, productos.map((p) => ({ id: p.id, name: p.nombre }))),
       hoy: todayIn(),
       fotos: Boolean(photos?.enabled),
     });
@@ -98,7 +96,7 @@ export function createAdminRouter({ accounts, ledger, catalog, photos, adminEmai
     res.status(201).json({ url: await photos.save(req.body) });
   });
 
-  const cleaners = { compras: cleanPurchase, ventas: cleanSale, recetas: cleanRecipe };
+  const cleaners = { ventas: cleanSale, recetas: cleanRecipe };
   const clean = async (kind, body) => ({
     ...cleaners[kind](body, {
       catalog,
@@ -117,12 +115,11 @@ export function createAdminRouter({ accounts, ledger, catalog, photos, adminEmai
     });
     router.delete(`/${kind}/:id`, async (req, res) => {
       if (kind === 'recetas') {
-        // Un llavero nuevo con compras o ventas no se borra: se perderían sus cuentas.
+        // Un llavero nuevo con ventas no se borra: se perderían sus cuentas.
         const id = fichaId(Number(req.params.id));
-        const [compras, ventas] = await Promise.all([ledger.list('compras'), ledger.list('ventas')]);
-        const used = [...compras, ...ventas].filter((r) => r.producto_id === id).length;
+        const used = (await ledger.list('ventas')).filter((r) => r.producto_id === id).length;
         if (used) {
-          throw new LedgerError(`Este llavero tiene ${used} compra(s) o venta(s). Cámbialas de llavero o bórralas primero.`, 409, 'ficha_en_uso');
+          throw new LedgerError(`Este llavero tiene ${used} venta(s). Cámbialas de llavero o bórralas primero.`, 409, 'ficha_en_uso');
         }
       }
       await ledger.remove(kind, req.params.id);

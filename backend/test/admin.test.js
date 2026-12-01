@@ -37,8 +37,8 @@ test('Sin sesión o con una cuenta que no es admin, no se ven las cuentas', asyn
   const other = await call('/cuentas', { cookie: otherCookie });
   assert.equal(other.status, 403);
   assert.equal((await other.json()).code, 'no_admin');
-  assert.equal((await call('/compras', { method: 'POST', cookie: otherCookie, body: { elemento: 'x', cantidad: 1, total: 1 } })).status, 403);
-  assert.equal(supa.tables.compras.length, 0);
+  assert.equal((await call('/ventas', { method: 'POST', cookie: otherCookie, body: { producto: 'abeja', cantidad: 1, total: 1 } })).status, 403);
+  assert.equal(supa.tables.ventas.length, 0);
 });
 
 test('La administradora entra (el correo no distingue mayúsculas)', async () => {
@@ -47,53 +47,60 @@ test('La administradora entra (el correo no distingue mayúsculas)', async () =>
   assert.deepEqual(await res.json(), { user: { email: 'dueña@pizpireta.co' }, admin: true });
 });
 
-test('Registra compras y ventas y calcula invertido, recibido y ganancia por llavero', async () => {
-  const compra = await call('/compras', { method: 'POST', body: { producto: 'pollito-rana', elemento: 'Limpiapipas amarillos', cantidad: '50', total: 10000, proveedor: 'Papelería' } });
-  assert.equal(compra.status, 201);
-  const row = await compra.json();
-  assert.equal(row.fecha, todayIn(), 'sin fecha, usa la de hoy');
-  assert.equal(row.unidad, 'unidades');
-  await call('/compras', { method: 'POST', body: { producto: 'general', elemento: 'Argollas', cantidad: 100, unidad: 'unidades', total: 8000 } });
-  await call('/ventas', { method: 'POST', body: { producto: 'pollito-rana', cantidad: 3, total: 15000, cliente: 'Ana' } });
+test('Ya no hay sección de compras', async () => {
+  assert.equal((await call('/compras', { method: 'POST', body: { elemento: 'x', cantidad: 1, total: 1 } })).status, 404);
+});
+
+test('El costo sale de la ficha de cada llavero × los vendidos', async () => {
+  // Ficha del Pollito Rana: 3 limpiapipas a 200 + 2 ojitos a 150 = 900 por llavero.
+  const ficha = await call('/recetas', { method: 'POST', body: { producto: 'pollito-rana', materiales: [
+    { material: 'Limpiapipas', color: 'Amarillo', cantidad: 3, costo: 200 },
+    { material: 'Ojitos', cantidad: 2, costo: 150 },
+  ] } });
+  assert.equal(ficha.status, 201);
+  const venta = await call('/ventas', { method: 'POST', body: { producto: 'pollito-rana', cantidad: 3, total: 15000, cliente: 'Ana' } });
+  assert.equal(venta.status, 201);
+  assert.equal((await venta.json()).fecha, todayIn(), 'sin fecha, usa la de hoy');
   await call('/ventas', { method: 'POST', body: { producto: 'general', descripcion: 'Gatito con lazo', cantidad: 1, total: 9000 } });
+  await call('/ventas', { method: 'POST', body: { producto: 'abeja', cantidad: 1, total: 5000 } });
 
   const data = await (await call('/cuentas')).json();
-  assert.equal(data.compras.length, 2);
-  assert.equal(data.ventas.length, 2);
+  assert.equal(data.compras, undefined);
+  assert.equal(data.ventas.length, 3);
   assert.ok(data.productos.some((p) => p.id === 'pollito-rana' && p.precio === 5000));
-  assert.deepEqual(
-    { invertido: data.resumen.invertido, recibido: data.resumen.recibido, ganancia: data.resumen.ganancia, vendidos: data.resumen.vendidos },
-    { invertido: 18000, recibido: 24000, ganancia: 6000, vendidos: 4 },
-  );
   const pollito = data.resumen.porProducto.find((r) => r.producto === 'pollito-rana');
-  assert.deepEqual([pollito.invertido, pollito.recibido, pollito.ganancia, pollito.vendidos], [10000, 15000, 5000, 3]);
+  assert.deepEqual([pollito.costoUnitario, pollito.costo, pollito.recibido, pollito.ganancia, pollito.vendidos], [900, 2700, 15000, 12300, 3]);
   const general = data.resumen.porProducto.find((r) => r.producto === 'general');
-  assert.deepEqual([general.invertido, general.recibido], [8000, 9000]);
+  assert.deepEqual([general.costo, general.recibido], [0, 9000]);
+  assert.deepEqual(
+    { costo: data.resumen.costo, recibido: data.resumen.recibido, ganancia: data.resumen.ganancia, vendidos: data.resumen.vendidos },
+    { costo: 2700, recibido: 29000, ganancia: 26300, vendidos: 5 },
+  );
+  assert.deepEqual(data.resumen.sinCosto, ['Abeja'], 'avisa de los vendidos sin ficha');
 });
 
 test('Corregir y borrar un registro', async () => {
-  const [row] = supa.tables.compras;
-  const put = await call(`/compras/${row.id}`, { method: 'PUT', body: { producto: 'pollito-rana', elemento: 'Limpiapipas amarillos', cantidad: 50, total: 12000 } });
+  const [row] = supa.tables.ventas;
+  const put = await call(`/ventas/${row.id}`, { method: 'PUT', body: { producto: 'pollito-rana', cantidad: 2, total: 10000 } });
   assert.equal(put.status, 200);
-  assert.equal((await put.json()).total, 12000);
+  assert.equal((await put.json()).total, 10000);
 
-  assert.equal((await call(`/compras/${row.id}`, { method: 'DELETE' })).status, 204);
-  assert.equal((await call(`/compras/${row.id}`, { method: 'DELETE' })).status, 404, 'ya no existe');
-  assert.equal((await call('/compras/abc', { method: 'DELETE' })).status, 404);
+  assert.equal((await call(`/ventas/${row.id}`, { method: 'DELETE' })).status, 204);
+  assert.equal((await call(`/ventas/${row.id}`, { method: 'DELETE' })).status, 404, 'ya no existe');
+  assert.equal((await call('/ventas/abc', { method: 'DELETE' })).status, 404);
 });
 
 test('Valida lo que llega del formulario', async () => {
   const cases = [
-    [{ elemento: '', cantidad: 1, total: 1 }, 'elemento'],
-    [{ elemento: 'Ojos', cantidad: 0, total: 1 }, 'cantidad'],
-    [{ elemento: 'Ojos', cantidad: 1, total: -5 }, 'total'],
-    [{ elemento: 'Ojos', cantidad: 1, total: 'mucho' }, 'total'],
-    [{ elemento: 'Ojos', cantidad: 1, total: 1, producto: 'no-existe' }, 'producto'],
-    [{ elemento: 'Ojos', cantidad: 1, total: 1, fecha: '2999-01-01' }, 'fecha'],
-    [{ elemento: 'Ojos', cantidad: 1, total: 1, fecha: '30/11/2026' }, 'fecha'],
+    [{ producto: 'abeja', cantidad: 0, total: 1 }, 'cantidad'],
+    [{ producto: 'abeja', cantidad: 1, total: -5 }, 'total'],
+    [{ producto: 'abeja', cantidad: 1, total: 'mucho' }, 'total'],
+    [{ producto: 'no-existe', cantidad: 1, total: 1 }, 'producto'],
+    [{ producto: 'abeja', cantidad: 1, total: 1, fecha: '2999-01-01' }, 'fecha'],
+    [{ producto: 'abeja', cantidad: 1, total: 1, fecha: '30/11/2026' }, 'fecha'],
   ];
   for (const [body, field] of cases) {
-    const res = await call('/compras', { method: 'POST', body });
+    const res = await call('/ventas', { method: 'POST', body });
     assert.equal(res.status, 400, JSON.stringify(body));
     assert.equal((await res.json()).field, field);
   }
@@ -104,7 +111,7 @@ test('Valida lo que llega del formulario', async () => {
 });
 
 test('Otro sitio no puede escribir con la sesión de la administradora (CSRF)', async () => {
-  const res = await call('/compras', { method: 'POST', headers: { Origin: 'https://malo.example', 'Sec-Fetch-Site': 'cross-site' }, body: { elemento: 'x', cantidad: 1, total: 1 } });
+  const res = await call('/ventas', { method: 'POST', headers: { Origin: 'https://malo.example', 'Sec-Fetch-Site': 'cross-site' }, body: { producto: 'abeja', cantidad: 1, total: 1 } });
   assert.equal(res.status, 403);
 });
 
@@ -133,7 +140,7 @@ test('Google puede volver al panel', async () => {
 
 test('summarize: los llaveros sin movimientos aparecen en cero', () => {
   const r = summarize([], [], [{ id: 'a', name: 'A' }]);
-  assert.deepEqual(r.porProducto, [{ producto: 'a', nombre: 'A', invertido: 0, recibido: 0, vendidos: 0, ganancia: 0 }]);
+  assert.deepEqual(r.porProducto, [{ producto: 'a', nombre: 'A', costoUnitario: null, costo: 0, recibido: 0, vendidos: 0, ganancia: 0 }]);
   assert.equal(r.ganancia, 0);
 });
 
