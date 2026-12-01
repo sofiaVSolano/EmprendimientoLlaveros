@@ -444,11 +444,13 @@ function updateRecipeCost() {
   const cost = recipeCost(mats);
   const missing = mats.filter((m) => !hasCost(m)).length;
   const price = formPrice();
-  out.replaceChildren(
+  // replaceChildren no aplana listas ni ignora null: se limpian antes.
+  const parts = [
     'Cada llavero te cuesta ', h('b', {}, money(cost)),
     price !== null ? [' · lo vendes a ', h('b', {}, money(price)), ' · te quedan ', h('b', { class: toneOf(price - cost) }, signedMoney(price - cost))] : null,
     missing ? h('span', { class: 'adm-muted-inline' }, ` (falta el precio de ${missing} material${missing === 1 ? '' : 'es'})`) : null,
-  );
+  ];
+  out.replaceChildren(...parts.flat().filter((p) => p !== null));
 }
 matRows.addEventListener('input', updateRecipeCost);
 
