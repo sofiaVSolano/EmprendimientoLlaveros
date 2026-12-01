@@ -108,6 +108,42 @@
       ]
     },
     {
+      "id": "pato",
+      "name": "Pato",
+      "tagline": "Patito amarillo de patas naranjas",
+      "description": "Patito amarillo de limpiapipas, con pico y patas naranjas, cachetes rosaditos, colita parada y ojos saltones.",
+      "available": true,
+      "theme": {
+        "main": "#FF9A3C",
+        "accent": "#FFE14D"
+      },
+      "colors": [
+        "Amarillo",
+        "Naranja"
+      ],
+      "size": {
+        "height": 5,
+        "width": 6
+      },
+      "images": [
+        {
+          "src": "/media/products/pato-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Pato visto de frente: patito amarillo con pico y patas naranjas"
+        },
+        {
+          "src": "/media/products/pato-lado.webp",
+          "view": "Lado",
+          "alt": "Llavero Pato visto de lado, con su colita parada"
+        },
+        {
+          "src": "/media/products/pato-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Pato visto por detrás"
+        }
+      ]
+    },
+    {
       "id": "reno-exotico",
       "name": "Reno Exótico",
       "collection": "exoticos",
