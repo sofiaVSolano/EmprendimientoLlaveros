@@ -146,7 +146,7 @@ test('Google puede volver al panel', async () => {
 
 test('summarize: los llaveros sin movimientos aparecen en cero', () => {
   const r = summarize([], [], [{ id: 'a', name: 'A' }]);
-  assert.deepEqual(r.porProducto, [{ producto: 'a', nombre: 'A', costoUnitario: null, costo: 0, recibido: 0, vendidos: 0, ganancia: 0 }]);
+  assert.deepEqual(r.porProducto, [{ producto: 'a', nombre: 'A', costoUnitario: null, costo: 0, recibido: 0, propinas: 0, vendidos: 0, ganancia: 0 }]);
   assert.equal(r.ganancia, 0);
 });
 

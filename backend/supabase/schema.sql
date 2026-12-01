@@ -106,6 +106,8 @@ create table if not exists public.ventas (
   created_at  timestamptz not null default now()
 );
 create index if not exists ventas_fecha on public.ventas (fecha desc, id desc);
+-- Propina: aparte del total de la venta (no cambia el precio de cada llavero).
+alter table public.ventas add column if not exists propina bigint not null default 0 check (propina >= 0);
 
 -- recetas: la ficha de cada llavero (del catálogo o uno nuevo) con los
 --          materiales que lleva UNO: [{material, color, cantidad, unidad, costo}].

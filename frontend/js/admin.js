@@ -150,11 +150,12 @@ const toneOf = (n) => (n > 0 ? 'is-up' : n < 0 ? 'is-down' : '');
 
 function renderStats() {
   const all = state.resumen;
-  const r = state.filtro ? all.porProducto.find((x) => x.producto === state.filtro) ?? { costo: 0, recibido: 0, vendidos: 0, ganancia: 0 } : all;
+  const r = state.filtro ? all.porProducto.find((x) => x.producto === state.filtro) ?? { costo: 0, recibido: 0, propinas: 0, vendidos: 0, ganancia: 0 } : all;
+  const sold = `${qty(r.vendidos)} llavero${r.vendidos === 1 ? '' : 's'} vendido${r.vendidos === 1 ? '' : 's'}`;
   const margin = r.recibido > 0 ? Math.round((r.ganancia / r.recibido) * 100) : null;
   $('[data-stats]').replaceChildren(
     stat('Costo', money(r.costo), { note: 'materiales de lo vendido' }),
-    stat('Recibido', money(r.recibido), { note: `${qty(r.vendidos)} llavero${r.vendidos === 1 ? '' : 's'} vendido${r.vendidos === 1 ? '' : 's'}` }),
+    stat('Recibido', money(r.recibido), { note: r.propinas ? `${sold} · ${money(r.propinas)} de propinas` : sold }),
     stat(r.ganancia < 0 ? 'Pérdida' : 'Ganancia', signedMoney(r.ganancia), {
       tone: toneOf(r.ganancia),
       note: margin === null ? 'aún sin ventas' : `${margin}% de lo recibido`,
@@ -209,8 +210,8 @@ function describe(row) {
   return {
     title: product ?? row.descripcion ?? 'Personalizado',
     tag: product ? (row.descripcion || null) : 'Personalizado',
-    meta: [`${qty(row.cantidad)} × ${money(row.total / row.cantidad)}`, row.cliente, row.nota].filter(Boolean).join(' · '),
-    amount: `+${money(row.total)}`,
+    meta: [`${qty(row.cantidad)} × ${money(row.total / row.cantidad)}`, row.propina ? `propina ${money(row.propina)}` : '', row.cliente, row.nota].filter(Boolean).join(' · '),
+    amount: `+${money(Number(row.total) + Number(row.propina ?? 0))}`,
   };
 }
 
@@ -434,7 +435,9 @@ function materialRow(m = {}) {
 function readMaterials() {
   return $$('.adm-mat', matRows)
     .map((row) => Object.fromEntries($$('input', row).map((i) => [i.name, i.value.trim()])))
-    .filter((m) => m.material || m.cantidad);
+    .filter((m) => m.material || m.cantidad)
+    // Cantidad vacía = 1 (es lo que muestra el campo en gris).
+    .map((m) => (m.material && !m.cantidad ? { ...m, cantidad: '1' } : m));
 }
 
 function updateRecipeCost() {

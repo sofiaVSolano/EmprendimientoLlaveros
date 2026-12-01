@@ -81,6 +81,10 @@ export function cleanSale(raw, { catalog, today, fichas }) {
     descripcion: cleanText(body.descripcion, { field: 'descripcion', max: 80 }),
     cantidad: cleanNumber(body.cantidad, { field: 'cantidad', label: 'la cantidad', min: 1, max: 10_000, integer: true }),
     total: Math.round(cleanNumber(body.total, { field: 'total', label: 'cuánto recibiste', min: 0, max: MAX_MONEY })),
+    // Propina: aparte del precio, para no inflar lo que vale cada llavero.
+    propina: body.propina === undefined || body.propina === null || body.propina === ''
+      ? 0
+      : Math.round(cleanNumber(body.propina, { field: 'propina', label: 'la propina', min: 0, max: MAX_MONEY })),
     cliente: cleanText(body.cliente, { field: 'cliente', max: 80 }),
     nota: cleanText(body.nota, { field: 'nota', max: 300 }),
   };
@@ -143,6 +147,7 @@ export const recipeCost = (materiales) =>
  * El costo sale de la ficha de cada llavero: lo que cuesta hacer uno
  * (materiales × precio) por cada llavero vendido. Ganancia = recibido − costo.
  * Los personalizados y los llaveros sin ficha no tienen costo calculado.
+ * «Recibido» incluye las propinas; `propinas` las muestra aparte.
  */
 export function summarize(recetas, ventas, products) {
   const names = new Map(products.map((p) => [p.id, p.name]));
@@ -162,6 +167,7 @@ export function summarize(recetas, ventas, products) {
         costoUnitario: id ? unitCost.get(id) ?? null : null,
         costo: 0,
         recibido: 0,
+        propinas: 0,
         vendidos: 0,
       });
     }
@@ -171,7 +177,9 @@ export function summarize(recetas, ventas, products) {
   for (const p of products) row(p.id);
   for (const v of ventas) {
     const r = row(v.producto_id);
-    r.recibido += Number(v.total);
+    const propina = Number(v.propina ?? 0);
+    r.recibido += Number(v.total) + propina;
+    r.propinas += propina;
     r.vendidos += Number(v.cantidad);
     r.costo += (r.costoUnitario ?? 0) * Number(v.cantidad);
   }
@@ -179,9 +187,10 @@ export function summarize(recetas, ventas, products) {
   const costo = porProducto.reduce((s, r) => s + r.costo, 0);
   const recibido = porProducto.reduce((s, r) => s + r.recibido, 0);
   const vendidos = porProducto.reduce((s, r) => s + r.vendidos, 0);
+  const propinas = porProducto.reduce((s, r) => s + r.propinas, 0);
   // Vendidos sin ficha con precios: su ganancia está inflada; el panel lo avisa.
   const sinCosto = porProducto.filter((r) => r.producto !== GENERAL && r.vendidos > 0 && !r.costoUnitario).map((r) => r.nombre);
-  return { costo, recibido, ganancia: recibido - costo, vendidos, sinCosto, porProducto };
+  return { costo, recibido, propinas, ganancia: recibido - costo, vendidos, sinCosto, porProducto };
 }
 
 /** Fecha de hoy en Colombia (YYYY-MM-DD). */
