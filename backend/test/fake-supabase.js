@@ -77,9 +77,9 @@ export function createFakeSupabase({ now = () => Date.now(), google = false } = 
           return json(200, [...rows].sort(order));
         }
         if (method === 'POST') {
-          const row = { id: nextRow++, ...body, created_at: new Date(now()).toISOString() };
-          rows.push(row);
-          return json(201, [row]);
+          const made = (Array.isArray(body) ? body : [body]).map((b) => ({ id: nextRow++, ...b, created_at: new Date(now()).toISOString() }));
+          rows.push(...made);
+          return json(201, made);
         }
         if (method === 'PATCH') return json(200, hits().map((r) => Object.assign(r, body)));
         if (method === 'DELETE') {

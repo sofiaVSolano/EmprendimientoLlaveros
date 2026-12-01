@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:wght@400..800&family=Gochi+Hand&display=swap">
   <link rel="stylesheet" href="/css/main.css">
-  <link rel="stylesheet" href="/css/admin.css?v=6">
-  <script type="module" src="/js/admin.js?v=6"></script>
+  <link rel="stylesheet" href="/css/admin.css?v=7">
+  <script type="module" src="/js/admin.js?v=7"></script>
 </head>
 <body class="adm">
   <header class="adm-top">
@@ -166,38 +166,22 @@
       </section>
 
       <!-- Compras de material al por mayor -->
-      <section class="adm-split" role="tabpanel" id="panel-compras" aria-labelledby="tab-compras" data-panel="compras" hidden>
+      <section class="adm-split adm-split--wide" role="tabpanel" id="panel-compras" aria-labelledby="tab-compras" data-panel="compras" hidden>
         <form class="adm-card adm-form" data-purchase-form novalidate>
           <h2 class="adm-h2" data-form-title>Nueva compra</h2>
           <p class="t-small adm-muted">Escribe el material igual que en las fichas de los llaveros, así sabemos para cuántos alcanza.</p>
-          <div class="field-row">
-            <label class="field">
-              <span class="field__label">Fecha</span>
-              <input name="fecha" type="date" required>
-            </label>
-            <label class="field">
-              <span class="field__label">Material <b aria-hidden="true">*</b></span>
-              <input name="elemento" maxlength="60" list="materiales-usados" autocomplete="off" placeholder="Ej: Limpiapipas">
-            </label>
-          </div>
-          <div class="field-row field-row--3">
-            <label class="field">
-              <span class="field__label">Color</span>
-              <input name="color" maxlength="30" list="colores" autocomplete="off" placeholder="Cualquiera">
-            </label>
-            <label class="field">
-              <span class="field__label">Cantidad <b aria-hidden="true">*</b></span>
-              <input name="cantidad" type="number" inputmode="decimal" min="0.01" step="any" placeholder="100">
-            </label>
-            <label class="field">
-              <span class="field__label">Unidad</span>
-              <input name="unidad" maxlength="20" list="unidades" placeholder="unidades">
-            </label>
-          </div>
           <label class="field">
-            <span class="field__label">¿Cuánto pagaste en total? <b aria-hidden="true">*</b></span>
-            <input name="total" type="number" inputmode="numeric" min="0" step="1" placeholder="$">
+            <span class="field__label">Fecha</span>
+            <input name="fecha" type="date" required>
           </label>
+          <fieldset class="field adm-mats adm-mats--buy">
+            <legend class="field__label">¿Qué compraste? <b aria-hidden="true">*</b></legend>
+            <div class="adm-mats__head" aria-hidden="true">
+              <span>Material</span><span>Color</span><span>Cant.</span><span>Unidad</span><span>Pagaste $</span><span></span>
+            </div>
+            <div class="adm-mats__rows" data-buy-rows></div>
+            <button class="btn btn--sm btn--paper" type="button" data-add-buy>+ Agregar material</button>
+          </fieldset>
           <div class="adm-calc adm-buy-calc" data-purchase-calc hidden></div>
           <div class="field-row">
             <label class="field">

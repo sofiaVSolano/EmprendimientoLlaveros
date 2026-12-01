@@ -381,7 +381,7 @@ function wireForm(kind) {
 }
 
 // ── Llaveros: ficha de materiales ───────────────────────────────────────
-const COLORES_BASE = ['Amarillo', 'Verde neón', 'Verde', 'Rosado', 'Fucsia', 'Morado', 'Azul', 'Celeste', 'Rojo', 'Naranja', 'Negro', 'Blanco', 'Café', 'Gris', 'Dorado', 'Plateado'];
+const COLORES_BASE = ['Variado', 'Variado pastel', 'Variado neón', 'Amarillo', 'Verde neón', 'Verde', 'Rosado', 'Fucsia', 'Morado', 'Azul', 'Celeste', 'Rojo', 'Naranja', 'Negro', 'Blanco', 'Café', 'Gris', 'Dorado', 'Plateado'];
 const recipeForm = $('[data-recipe-form]');
 const matRows = $('[data-materials]', recipeForm);
 const hasCost = (m) => m.costo !== null && m.costo !== undefined && m.costo !== '';
@@ -776,27 +776,67 @@ function fichasUsing(material, color, unidad) {
   return out;
 }
 
-/** Mientras escribes la compra: a cómo sale cada unidad y para cuántos llaveros alcanza. */
+const buyRows = $('[data-buy-rows]', buyForm);
+const addBuyBtn = $('[data-add-buy]', buyForm);
+/** Igual que en el servidor: vacío, «Variado», «Variado pastel», «Surtido»… sirven para cualquier color. */
+const isMixedColor = (c) => { const n = norm(c); return !n || n.startsWith('variad') || n.startsWith('surtid') || n.startsWith('mixt'); };
+
+/** Una fila de la compra: material, color, cantidad, unidad y cuánto pagaste por eso. */
+function buyRow(c = {}) {
+  const input = (name, value, attrs) => h('input', { name, value: value ?? '', ...attrs });
+  const row = h('div', { class: 'adm-mat' },
+    input('material', c.elemento, { maxlength: 60, placeholder: 'Limpiapipas', list: 'materiales-usados', 'aria-label': 'Material', autocomplete: 'off' }),
+    input('color', c.color, { maxlength: 30, placeholder: 'Color', list: 'colores', 'aria-label': 'Color (o variado)', autocomplete: 'off' }),
+    input('cantidad', c.cantidad, { type: 'number', inputmode: 'decimal', min: '0.01', step: 'any', placeholder: '100', 'aria-label': 'Cantidad que compraste' }),
+    input('unidad', c.unidad, { maxlength: 20, placeholder: 'unidades', list: 'unidades', 'aria-label': 'Unidad' }),
+    input('total', c.total, { type: 'number', inputmode: 'numeric', min: '0', step: '1', placeholder: '$', 'aria-label': 'Cuánto pagaste por este material' }),
+    h('button', { type: 'button', class: 'adm-mat__remove', 'aria-label': 'Quitar material', onclick: () => {
+      row.remove();
+      if (!buyRows.children.length) buyRows.append(buyRow());
+      updatePurchaseCalc();
+    } }, '×'),
+  );
+  return row;
+}
+
+/** Las filas con algo escrito, como las pide el servidor. */
+function readBuyItems() {
+  return $$('.adm-mat', buyRows)
+    .map((row) => Object.fromEntries($$('input', row).map((i) => [i.name, i.value.trim()])))
+    .filter((m) => m.material || m.cantidad || m.total)
+    .map(({ material, ...rest }) => ({ elemento: material, ...rest }));
+}
+
+/** Mientras escribes la compra: a cómo sale cada cosa y para cuántos llaveros alcanza. */
 function updatePurchaseCalc() {
   const out = $('[data-purchase-calc]', buyForm);
-  const c = num(buyForm.cantidad.value);
-  const t = num(buyForm.total.value);
-  const material = buyForm.elemento.value.trim();
-  if (!material || !(c > 0)) { out.hidden = true; return; }
-  const unidad = buyForm.unidad.value.trim() || 'unidades';
-  const parts = [];
-  if (Number.isFinite(t)) parts.push(h('p', { class: 'adm-calc__total' }, `Cada ${unitWord(unidad, 1)} te sale a `, h('b', {}, fmtUnit(t / c)), '.'));
-  const uses = fichasUsing(material, buyForm.color.value, unidad);
-  if (uses.length) {
-    parts.push(h('p', { class: 'adm-calc__q' }, `Con ${qty(c)} ${unitWord(unidad, c)} alcanza para:`));
-    parts.push(h('ul', { class: 'adm-need' }, ...uses.map((u) => h('li', {},
-      h('b', {}, plural(Math.floor(c / u.cantidad + 1e-9), 'llavero', 'llaveros')), ` ${u.nombre} `,
-      h('span', { class: 'adm-muted-inline' }, `(lleva ${qty(u.cantidad)} c/u)`)))));
-  } else {
-    parts.push(h('p', { class: 'adm-muted-inline' }, 'Ningún llavero tiene este material en su ficha (revisa que se llame igual y tenga la misma unidad).'));
-  }
-  out.replaceChildren(...parts);
+  const items = readBuyItems().filter((m) => m.elemento && num(m.cantidad) > 0);
+  if (!items.length) { out.hidden = true; return; }
+  const total = readBuyItems().reduce((s, m) => s + (Number.isFinite(num(m.total)) ? num(m.total) : 0), 0);
+  const lines = items.map((m) => {
+    const c = num(m.cantidad);
+    const t = num(m.total);
+    const unidad = m.unidad || 'unidades';
+    const uses = fichasUsing(m.elemento, isMixedColor(m.color) ? '' : m.color, unidad);
+    return h('li', {},
+      h('b', {}, buyLabel(m)),
+      Number.isFinite(t) ? ` · ${fmtUnit(t / c)} c/u` : '',
+      uses.length
+        ? [' · alcanza para ', ...uses.flatMap((u, i) => [i ? ', ' : '', h('b', {}, plural(Math.floor(c / u.cantidad + 1e-9), 'llavero', 'llaveros')), ` ${u.nombre}`])]
+        : h('span', { class: 'adm-muted-inline' }, ' · ningún llavero lo usa en su ficha'));
+  });
+  out.replaceChildren(
+    h('ul', { class: 'adm-need' }, ...lines),
+    total ? h('p', { class: 'adm-calc__total' }, 'Total de la compra: ', h('b', {}, money(total))) : '',
+  );
   out.hidden = false;
+}
+
+function setBuyMode(editing) {
+  addBuyBtn.hidden = editing;
+  $('[data-form-title]', buyForm).textContent = editing ? 'Corregir compra' : 'Nueva compra';
+  $('[data-submit]', buyForm).textContent = editing ? 'Guardar cambios' : 'Guardar compra';
+  $('[data-cancel]', buyForm).hidden = !editing;
 }
 
 function resetPurchaseForm() {
@@ -804,26 +844,25 @@ function resetPurchaseForm() {
   buyForm.reset();
   buyForm.fecha.value = state.hoy;
   buyForm.fecha.max = state.hoy;
-  $('[data-form-title]', buyForm).textContent = 'Nueva compra';
-  $('[data-submit]', buyForm).textContent = 'Guardar compra';
-  $('[data-cancel]', buyForm).hidden = true;
+  buyRows.replaceChildren(buyRow(), buyRow());
+  setBuyMode(false);
   clearErrors(buyForm);
   updatePurchaseCalc();
 }
 
+/** Corregir: una compra guardada es un solo material. */
 function startPurchaseEdit(c) {
   selectSection('cuentas');
   selectTab('compras');
   state.editing.compras = c.id;
   clearErrors(buyForm);
-  for (const name of ['fecha', 'elemento', 'color', 'cantidad', 'unidad', 'total', 'proveedor', 'nota']) buyForm[name].value = c[name] ?? '';
-  $('[data-form-title]', buyForm).textContent = 'Corregir compra';
-  $('[data-submit]', buyForm).textContent = 'Guardar cambios';
-  $('[data-cancel]', buyForm).hidden = false;
+  for (const name of ['fecha', 'proveedor', 'nota']) buyForm[name].value = c[name] ?? '';
+  buyRows.replaceChildren(buyRow(c));
+  setBuyMode(true);
   updatePurchaseCalc();
   renderPurchases();
   buyForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  buyForm.elemento.focus({ preventScroll: true });
+  $('input', buyRows).focus({ preventScroll: true });
 }
 
 let buyWired = false;
@@ -831,26 +870,38 @@ function wirePurchaseForm() {
   if (buyWired) return;
   buyWired = true;
   buyForm.addEventListener('input', updatePurchaseCalc);
+  addBuyBtn.addEventListener('click', () => {
+    const row = buyRow();
+    buyRows.append(row);
+    $('input', row).focus();
+  });
   $('[data-cancel]', buyForm).addEventListener('click', () => { resetPurchaseForm(); renderPurchases(); });
   buyForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearErrors(buyForm);
-    const body = Object.fromEntries(new FormData(buyForm));
+    const shared = { fecha: buyForm.fecha.value, proveedor: buyForm.proveedor.value, nota: buyForm.nota.value };
+    const items = readBuyItems();
+    const id = state.editing.compras;
+    const error = $('[data-form-error]', buyForm);
+    if (!items.length) {
+      error.textContent = 'Escribe al menos un material.';
+      error.hidden = false;
+      $('input', buyRows).focus();
+      return;
+    }
     const button = $('[data-submit]', buyForm);
     button.disabled = true;
-    const id = state.editing.compras;
     try {
-      await request(id ? `/admin/compras/${id}` : '/admin/compras', { method: id ? 'PUT' : 'POST', body });
-      status(id ? 'Cambios guardados ✓' : 'Compra guardada ✓');
+      if (id) await request(`/admin/compras/${id}`, { method: 'PUT', body: { ...shared, ...items[0] } });
+      else await request('/admin/compras', { method: 'POST', body: { ...shared, items } });
+      status(id ? 'Cambios guardados ✓' : `Compra guardada ✓ (${plural(items.length, 'material', 'materiales')})`);
       resetPurchaseForm();
       await load();
-      buyForm.elemento.focus();
     } catch (err) {
-      const error = $('[data-form-error]', buyForm);
       error.textContent = err.message;
       error.hidden = false;
       const field = buyForm.elements.namedItem(err.field);
-      if (field instanceof HTMLElement) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+      if (field instanceof HTMLInputElement) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
     } finally {
       button.disabled = false;
     }
@@ -899,7 +950,7 @@ async function removePurchase(c, title) {
 function goToPurchaseForm() {
   selectTab('compras');
   buyForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  buyForm.elemento.focus({ preventScroll: true });
+  $('input', buyRows).focus({ preventScroll: true });
 }
 
 function renderStock() {

@@ -198,3 +198,37 @@ test('inventory: sin compras no hay inversión que recuperar', () => {
   const inv = inventory(null, [], [{ fecha: '2026-11-01', producto_id: null, cantidad: 1, total: 5000 }], []);
   assert.deepEqual([inv.invertido, inv.recibido, inv.falta, inv.materiales, inv.llaveros], [0, 0, 0, [], []]);
 });
+
+test('Una compra puede traer varios materiales de una vez', async () => {
+  const before = supa.tables.compras.length;
+  const bad = await call('/compras', { method: 'POST', body: { fecha: '2026-11-20', items: [
+    { elemento: 'Pompón', cantidad: 20, total: 4000 },
+    { elemento: 'Cadena', cantidad: 0, total: 3000 },
+  ] } });
+  assert.equal(bad.status, 400);
+  assert.match((await bad.json()).error, /«Cadena»/);
+  assert.equal(supa.tables.compras.length, before, 'si uno está mal, no se guarda ninguno');
+
+  const ok = await call('/compras', { method: 'POST', body: { fecha: '2026-11-20', proveedor: 'Centro', items: [
+    { elemento: 'Pompón', color: 'Variado pastel', cantidad: 20, total: 4000 },
+    { elemento: 'Cadena', cantidad: 10, unidad: 'metros', total: 3000 },
+  ] } });
+  assert.equal(ok.status, 201);
+  const rows = await ok.json();
+  assert.deepEqual(rows.map((r) => [r.elemento, r.color, r.proveedor, r.fecha]), [
+    ['Pompón', 'Variado pastel', 'Centro', '2026-11-20'], ['Cadena', '', 'Centro', '2026-11-20'],
+  ]);
+});
+
+test('inventory: el color variado sirve para cualquier color y se gasta en orden', () => {
+  const products = [{ id: 'oso', name: 'Oso', price: 6000 }];
+  const recetas = [{ id: 1, producto_id: 'oso', materiales: [{ material: 'Pompón', color: 'Rosado', cantidad: 2, unidad: 'unidades' }] }];
+  const compras = [
+    { fecha: '2026-11-01', elemento: 'Pompón', color: 'Variado', cantidad: 10, unidad: 'unidades', total: 2000 },
+    { fecha: '2026-11-05', elemento: 'pompon', color: 'Variado pastel', cantidad: 20, unidad: 'unidades', total: 5000 },
+  ];
+  const ventas = [{ fecha: '2026-11-10', producto_id: 'oso', cantidad: 7, total: 42000 }];
+  const inv = inventory(compras, recetas, ventas, products);
+  assert.deepEqual(inv.materiales.map((m) => [m.color, m.usado, m.quedan]), [['Variado', 10, 0], ['Variado pastel', 4, 16]]);
+  assert.deepEqual([inv.llaveros[0].alcanza, inv.llaveros[0].faltan], [8, []]);
+});

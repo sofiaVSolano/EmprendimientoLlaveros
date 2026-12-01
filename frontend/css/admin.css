@@ -285,4 +285,9 @@
   .adm-bar__fill { display: block; height: 100%; background: var(--ink); transition: width .4s ease; }
   .adm-buy-calc { display: grid; gap: var(--space-1); }
   .adm-buy-calc p { margin: 0; }
+  /* Compra con varios materiales: el formulario más ancho y la plata con espacio. */
+  #panel-compras { grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); }
+  .adm-mats--buy :is(.adm-mats__head, .adm-mat) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.1fr) 2rem; }
+  @media (max-width: 1100px) { #panel-compras { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .adm-mats--buy .adm-mat { grid-template-columns: repeat(4, minmax(0, 1fr)) 2rem; } }
 }

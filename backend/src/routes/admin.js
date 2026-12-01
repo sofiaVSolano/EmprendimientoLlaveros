@@ -8,7 +8,8 @@
  *   DELETE /api/admin/ventas/:id     la borra
  *   (lo mismo para /api/admin/recetas: la ficha de materiales de cada
  *   llavero, de donde sale el costo de cada uno; y /api/admin/compras:
- *   material comprado al por mayor, para el inventario y la inversión)
+ *   material comprado al por mayor, para el inventario y la inversión;
+ *   POST /api/admin/compras con { items: [...] } guarda varios materiales de una vez)
  *   POST   /api/admin/fotos          sube la foto de una ficha (bytes de la imagen) → { url }
  *
  * Una ficha de un llavero nuevo (fuera del catálogo) entra a las cuentas
@@ -20,7 +21,7 @@
 import express, { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { config } from '../config/index.js';
-import { LedgerError, cleanPurchase, cleanRecipe, cleanSale, fichaId, inventory, isFichaId, summarize, todayIn } from '../services/ledger.js';
+import { LedgerError, cleanPurchase, cleanPurchases, cleanRecipe, cleanSale, fichaId, inventory, isFichaId, summarize, todayIn } from '../services/ledger.js';
 import { PHOTO_MAX_BYTES } from '../services/photos.js';
 import { loadUser, sameOrigin } from './auth.js';
 
@@ -109,6 +110,13 @@ export function createAdminRouter({ accounts, ledger, catalog, photos, adminEmai
       isPhotoUrl: (u) => Boolean(photos?.isPhotoUrl(u)),
       fichas: kind === 'ventas' && isFichaId(body?.producto) ? await currentFichas() : null,
     }),
+  });
+
+  // Una compra con varios materiales: { fecha, proveedor, nota, items: [...] }.
+  router.post('/compras', async (req, res, next) => {
+    if (!Array.isArray(req.body?.items)) return next();
+    const rows = cleanPurchases(req.body, { today: todayIn() });
+    res.status(201).json(await ledger.addMany('compras', rows));
   });
 
   for (const kind of Object.keys(cleaners)) {

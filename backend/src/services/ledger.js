@@ -209,6 +209,41 @@ export function cleanPurchase(raw, { today }) {
   };
 }
 
+const MAX_PURCHASE_ITEMS = 40;
+
+/**
+ * Varias compras de una vez (la misma fecha, tienda y nota):
+ * { fecha, proveedor, nota, items: [{ elemento, color, cantidad, unidad, total }] }.
+ * Los errores dicen en qué material está el problema.
+ */
+export function cleanPurchases(raw, { today }) {
+  const body = requireObject(raw);
+  if (!Array.isArray(body.items) || body.items.length === 0) {
+    throw new ValidationError('Agrega al menos un material.', 'items');
+  }
+  if (body.items.length > MAX_PURCHASE_ITEMS) {
+    throw new ValidationError(`Máximo ${MAX_PURCHASE_ITEMS} materiales por compra.`, 'items');
+  }
+  return body.items.map((item, i) => {
+    try {
+      return cleanPurchase({ ...requireObject(item, 'items'), fecha: body.fecha, proveedor: body.proveedor, nota: body.nota }, { today });
+    } catch (err) {
+      if (err instanceof ValidationError && body.items.length > 1) {
+        const name = typeof item?.elemento === 'string' && item.elemento.trim() ? `«${item.elemento.trim()}»` : `el material ${i + 1}`;
+        err.message = `En ${name}: ${err.message.charAt(0).toLowerCase()}${err.message.slice(1)}`;
+        err.index = i;
+      }
+      throw err;
+    }
+  });
+}
+
+/** Colores que sirven para cualquier color: vacío, «Variado», «Variado pastel», «Surtido»… */
+export const isMixedColor = (color) => {
+  const c = normText(color);
+  return !c || c.startsWith('variad') || c.startsWith('surtid') || c.startsWith('mixt');
+};
+
 /** «Ojitos» = «ojitos » = «Ojítos»: para juntar el mismo material escrito distinto. */
 const normText = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 /** «unidad» = «unidades» = «u»; «metro» = «metros»; «paquete» = «paquetes». */
@@ -223,7 +258,9 @@ const groupKey = (material, color, unidad) => `${normText(material)}|${normText(
  * Inventario de material y cuánto falta para recuperar lo invertido.
  *
  * - Las compras se juntan por material + color + unidad. Una compra sin color
- *   sirve para ese material de cualquier color (si no hay una con su color).
+ *   o de color variado («Variado», «Variado pastel»…) sirve para ese material
+ *   de cualquier color, si no hay una de su color exacto. Lo usado se descuenta
+ *   primero de la que se compró antes.
  * - Lo usado sale de las ventas desde la primera compra de ese material:
  *   cada llavero vendido gasta lo que dice su ficha.
  * - «Alcanza para» = con lo que queda, cuántos llaveros completos salen
@@ -243,8 +280,19 @@ export function inventory(compras, recetas, ventas, products) {
     g.invertido += Number(c.total);
     if (c.fecha < g.desde) g.desde = c.fecha;
   }
-  /** Compra que surte a este material de la ficha: la de su color o, si no, la sin color. */
-  const groupFor = (m) => groups.get(groupKey(m.material, m.color, m.unidad)) ?? groups.get(groupKey(m.material, '', m.unidad)) ?? null;
+  /**
+   * Compras que surten a este material de la ficha: la de su color exacto o,
+   * si no hay, todas las sin color / de color variado (de la más vieja a la más nueva).
+   */
+  const sources = (m) => {
+    const exact = groups.get(groupKey(m.material, m.color, m.unidad));
+    if (exact) return [exact];
+    const mat = normText(m.material);
+    const unit = normUnit(m.unidad);
+    return [...groups.values()]
+      .filter((g) => normText(g.material) === mat && normUnit(g.unidad) === unit && isMixedColor(g.color))
+      .sort((a, b) => a.desde.localeCompare(b.desde));
+  };
 
   // Ficha de cada llavero (si hay varias, manda la primera, como en summarize).
   const fichas = new Map();
@@ -255,8 +303,14 @@ export function inventory(compras, recetas, ventas, products) {
 
   for (const v of ventas ?? []) {
     for (const m of fichas.get(v.producto_id) ?? []) {
-      const g = groupFor(m);
-      if (g && v.fecha >= g.desde) g.usado += Number(v.cantidad) * Number(m.cantidad);
+      const from = sources(m).filter((g) => v.fecha >= g.desde);
+      let need = Number(v.cantidad) * Number(m.cantidad);
+      // Se gasta de la primera hasta que se acabe; lo que sobre, de la siguiente.
+      from.forEach((g, i) => {
+        const take = i === from.length - 1 ? need : Math.min(need, Math.max(0, g.comprado - g.usado));
+        g.usado += take;
+        need -= take;
+      });
     }
   }
   const round = (n) => Math.round(n * 100) / 100;
@@ -282,10 +336,11 @@ export function inventory(compras, recetas, ventas, products) {
     let limita = null;
     const faltan = [];
     for (const m of mats) {
-      const g = groupFor(m);
+      const from = sources(m);
       const label = [m.material, m.color].filter(Boolean).join(' ');
-      if (!g) { faltan.push(label); continue; }
-      const n = Math.floor((g.quedan + 1e-9) / Number(m.cantidad));
+      if (!from.length) { faltan.push(label); continue; }
+      const left = from.reduce((s, g) => s + g.quedan, 0);
+      const n = Math.floor((left + 1e-9) / Number(m.cantidad));
       if (n < alcanza) { alcanza = n; limita = label; }
     }
     llaveros.push({
@@ -373,6 +428,11 @@ export function createLedger({ url, serviceKey, fetchImpl = fetch } = {}) {
     async add(kind, row) {
       const [created] = await call(tableOf(kind), { method: 'POST', body: row });
       return created;
+    },
+
+    /** Varias filas en una sola llamada (se guardan todas o ninguna). */
+    async addMany(kind, rows) {
+      return call(tableOf(kind), { method: 'POST', body: rows });
     },
 
     async update(kind, rawId, row) {
