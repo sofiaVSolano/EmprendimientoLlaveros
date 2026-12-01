@@ -93,6 +93,8 @@ create table if not exists public.compras (
   created_at  timestamptz not null default now()
 );
 create index if not exists compras_fecha on public.compras (fecha desc, id desc);
+-- Color del material comprado (vacío = sirve para cualquier color).
+alter table public.compras add column if not exists color text not null default '';
 
 create table if not exists public.ventas (
   id          bigint generated always as identity primary key,

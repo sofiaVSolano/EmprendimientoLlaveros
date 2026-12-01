@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:wght@400..800&family=Gochi+Hand&display=swap">
   <link rel="stylesheet" href="/css/main.css">
-  <link rel="stylesheet" href="/css/admin.css?v=5">
-  <script type="module" src="/js/admin.js?v=5"></script>
+  <link rel="stylesheet" href="/css/admin.css?v=6">
+  <script type="module" src="/js/admin.js?v=6"></script>
 </head>
 <body class="adm">
   <header class="adm-top">
@@ -96,8 +96,14 @@
         </div>
       </section>
 
+      <section class="adm-card adm-stock" aria-labelledby="stock-title">
+        <h2 class="adm-h2" id="stock-title">Material e inversión</h2>
+        <div data-stock></div>
+      </section>
+
       <div class="adm-tabs" role="tablist" aria-label="Registrar">
         <button class="adm-tab" role="tab" type="button" id="tab-ventas" aria-controls="panel-ventas" aria-selected="true" data-tab="ventas">Ventas <span data-count="ventas"></span></button>
+        <button class="adm-tab" role="tab" type="button" id="tab-compras" aria-controls="panel-compras" aria-selected="false" tabindex="-1" data-tab="compras">Compras de material <span data-count="compras"></span></button>
         <button class="adm-tab" role="tab" type="button" id="tab-recetas" aria-controls="panel-recetas" aria-selected="false" tabindex="-1" data-tab="recetas">Registrar llavero</button>
       </div>
 
@@ -156,6 +162,62 @@
         <div class="adm-card adm-list-card">
           <h2 class="adm-h2">Ventas registradas</h2>
           <ul class="adm-list" data-list="ventas"></ul>
+        </div>
+      </section>
+
+      <!-- Compras de material al por mayor -->
+      <section class="adm-split" role="tabpanel" id="panel-compras" aria-labelledby="tab-compras" data-panel="compras" hidden>
+        <form class="adm-card adm-form" data-purchase-form novalidate>
+          <h2 class="adm-h2" data-form-title>Nueva compra</h2>
+          <p class="t-small adm-muted">Escribe el material igual que en las fichas de los llaveros, así sabemos para cuántos alcanza.</p>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">Fecha</span>
+              <input name="fecha" type="date" required>
+            </label>
+            <label class="field">
+              <span class="field__label">Material <b aria-hidden="true">*</b></span>
+              <input name="elemento" maxlength="60" list="materiales-usados" autocomplete="off" placeholder="Ej: Limpiapipas">
+            </label>
+          </div>
+          <div class="field-row field-row--3">
+            <label class="field">
+              <span class="field__label">Color</span>
+              <input name="color" maxlength="30" list="colores" autocomplete="off" placeholder="Cualquiera">
+            </label>
+            <label class="field">
+              <span class="field__label">Cantidad <b aria-hidden="true">*</b></span>
+              <input name="cantidad" type="number" inputmode="decimal" min="0.01" step="any" placeholder="100">
+            </label>
+            <label class="field">
+              <span class="field__label">Unidad</span>
+              <input name="unidad" maxlength="20" list="unidades" placeholder="unidades">
+            </label>
+          </div>
+          <label class="field">
+            <span class="field__label">¿Cuánto pagaste en total? <b aria-hidden="true">*</b></span>
+            <input name="total" type="number" inputmode="numeric" min="0" step="1" placeholder="$">
+          </label>
+          <div class="adm-calc adm-buy-calc" data-purchase-calc hidden></div>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">¿Dónde?</span>
+              <input name="proveedor" maxlength="80" placeholder="Ej: Miscelánea del centro">
+            </label>
+            <label class="field">
+              <span class="field__label">Nota</span>
+              <input name="nota" maxlength="300">
+            </label>
+          </div>
+          <p class="adm-error" data-form-error role="alert" hidden></p>
+          <div class="adm-actions">
+            <button class="btn btn--ink" type="submit" data-submit>Guardar compra</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-cancel hidden>Cancelar</button>
+          </div>
+        </form>
+        <div class="adm-card adm-list-card">
+          <h2 class="adm-h2">Compras registradas</h2>
+          <ul class="adm-list" data-list="compras"></ul>
         </div>
       </section>
 

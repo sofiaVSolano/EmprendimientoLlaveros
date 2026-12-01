@@ -272,4 +272,17 @@
   @media (prefers-reduced-motion: reduce) {
     .adm-status { transition: none; }
   }
+
+  /* ── Material e inversión ───────────────────────────────────────────── */
+  .adm-stock > div { display: grid; gap: var(--space-3); }
+  .adm-h3 { margin: var(--space-3) 0 0; font-size: 1.05rem; font-weight: var(--fw-black); }
+  .adm-recover { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: 14px; background: var(--pollito-300); }
+  .adm-recover.is-done { background: var(--rana-300); }
+  .adm-recover p { margin: 0; }
+  .adm-recover__head { font-size: 1.1rem; }
+  .adm-recover__big { font-family: var(--font-display); font-weight: var(--fw-regular); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .adm-bar { height: .9rem; border: var(--border); border-radius: var(--radius-pill); background: var(--bg-raised); overflow: hidden; }
+  .adm-bar__fill { display: block; height: 100%; background: var(--ink); transition: width .4s ease; }
+  .adm-buy-calc { display: grid; gap: var(--space-1); }
+  .adm-buy-calc p { margin: 0; }
 }

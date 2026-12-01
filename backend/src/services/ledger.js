@@ -22,8 +22,8 @@ export class LedgerError extends Error {
 export const GENERAL = 'general';
 const MAX_MONEY = 1_000_000_000; // mil millones de pesos: más que eso es un error de tecleo
 const ROW_LIMIT = 5000;
-const TABLES = { ventas: 'ventas', recetas: 'recetas' };
-const ORDER = { ventas: 'fecha.desc,id.desc', recetas: 'nombre.asc,id.asc' };
+const TABLES = { ventas: 'ventas', recetas: 'recetas', compras: 'compras' };
+const ORDER = { ventas: 'fecha.desc,id.desc', recetas: 'nombre.asc,id.asc', compras: 'fecha.desc,id.desc' };
 const MAX_MATERIALS = 30;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -191,6 +191,127 @@ export function summarize(recetas, ventas, products) {
   // Vendidos sin ficha con precios: su ganancia está inflada; el panel lo avisa.
   const sinCosto = porProducto.filter((r) => r.producto !== GENERAL && r.vendidos > 0 && !r.costoUnitario).map((r) => r.nombre);
   return { costo, recibido, propinas, ganancia: recibido - costo, vendidos, sinCosto, porProducto };
+}
+
+/** Limpia una compra de material al por mayor (ej: 100 limpiapipas por $20.000). */
+export function cleanPurchase(raw, { today }) {
+  const body = requireObject(raw);
+  return {
+    fecha: cleanDate(body.fecha, today),
+    producto_id: null,
+    elemento: cleanText(body.elemento, { field: 'elemento', max: 60, required: true }),
+    color: cleanText(body.color, { field: 'color', max: 30 }),
+    cantidad: cleanNumber(body.cantidad, { field: 'cantidad', label: 'la cantidad que compraste', min: 0.01, max: 1_000_000 }),
+    unidad: cleanText(body.unidad, { field: 'unidad', max: 20 }) || 'unidades',
+    total: Math.round(cleanNumber(body.total, { field: 'total', label: 'cuánto pagaste', min: 0, max: MAX_MONEY })),
+    proveedor: cleanText(body.proveedor, { field: 'proveedor', max: 80 }),
+    nota: cleanText(body.nota, { field: 'nota', max: 300 }),
+  };
+}
+
+/** «Ojitos» = «ojitos » = «Ojítos»: para juntar el mismo material escrito distinto. */
+const normText = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+/** «unidad» = «unidades» = «u»; «metro» = «metros»; «paquete» = «paquetes». */
+const normUnit = (s) => {
+  const u = normText(s).replace(/\.$/, '');
+  if (!u || u === 'u' || u === 'und' || u === 'un') return 'unidad';
+  return u.replace(/s$/, '').replace(/e$/, '');
+};
+const groupKey = (material, color, unidad) => `${normText(material)}|${normText(color)}|${normUnit(unidad)}`;
+
+/**
+ * Inventario de material y cuánto falta para recuperar lo invertido.
+ *
+ * - Las compras se juntan por material + color + unidad. Una compra sin color
+ *   sirve para ese material de cualquier color (si no hay una con su color).
+ * - Lo usado sale de las ventas desde la primera compra de ese material:
+ *   cada llavero vendido gasta lo que dice su ficha.
+ * - «Alcanza para» = con lo que queda, cuántos llaveros completos salen
+ *   (manda el material que se acaba primero).
+ * - Recuperar: lo invertido en compras contra lo recibido (con propinas)
+ *   desde la primera compra.
+ */
+export function inventory(compras, recetas, ventas, products) {
+  const groups = new Map();
+  for (const c of compras ?? []) {
+    const key = groupKey(c.elemento, c.color, c.unidad);
+    if (!groups.has(key)) {
+      groups.set(key, { key, material: c.elemento, color: c.color ?? '', unidad: c.unidad, comprado: 0, invertido: 0, desde: c.fecha, usado: 0 });
+    }
+    const g = groups.get(key);
+    g.comprado += Number(c.cantidad);
+    g.invertido += Number(c.total);
+    if (c.fecha < g.desde) g.desde = c.fecha;
+  }
+  /** Compra que surte a este material de la ficha: la de su color o, si no, la sin color. */
+  const groupFor = (m) => groups.get(groupKey(m.material, m.color, m.unidad)) ?? groups.get(groupKey(m.material, '', m.unidad)) ?? null;
+
+  // Ficha de cada llavero (si hay varias, manda la primera, como en summarize).
+  const fichas = new Map();
+  for (const r of recetas ?? []) {
+    const id = r.producto_id ?? fichaId(r.id);
+    if (!fichas.has(id)) fichas.set(id, r.materiales ?? []);
+  }
+
+  for (const v of ventas ?? []) {
+    for (const m of fichas.get(v.producto_id) ?? []) {
+      const g = groupFor(m);
+      if (g && v.fecha >= g.desde) g.usado += Number(v.cantidad) * Number(m.cantidad);
+    }
+  }
+  const round = (n) => Math.round(n * 100) / 100;
+  for (const g of groups.values()) g.quedan = round(Math.max(0, g.comprado - g.usado));
+  const materiales = [...groups.values()].map((g) => ({
+    material: g.material,
+    color: g.color,
+    unidad: g.unidad,
+    comprado: round(g.comprado),
+    usado: round(g.usado),
+    quedan: g.quedan,
+    invertido: g.invertido,
+    precioUnidad: g.comprado > 0 ? round(g.invertido / g.comprado) : null,
+    desde: g.desde,
+  }));
+
+  const names = new Map(products.map((p) => [p.id, p]));
+  const llaveros = [];
+  for (const [id, mats] of fichas) {
+    const p = names.get(id);
+    if (!p || !mats.length) continue;
+    let alcanza = Infinity;
+    let limita = null;
+    const faltan = [];
+    for (const m of mats) {
+      const g = groupFor(m);
+      const label = [m.material, m.color].filter(Boolean).join(' ');
+      if (!g) { faltan.push(label); continue; }
+      const n = Math.floor((g.quedan + 1e-9) / Number(m.cantidad));
+      if (n < alcanza) { alcanza = n; limita = label; }
+    }
+    llaveros.push({
+      producto: id,
+      nombre: p.name,
+      precio: p.price ?? null,
+      // Si falta comprar algún material, aún no sale ninguno completo.
+      alcanza: faltan.length || alcanza === Infinity ? 0 : alcanza,
+      limita: faltan.length ? null : limita,
+      faltan,
+    });
+  }
+
+  const invertido = materiales.reduce((s, m) => s + m.invertido, 0);
+  const desde = materiales.reduce((d, m) => (!d || m.desde < d ? m.desde : d), null);
+  const recibido = desde
+    ? (ventas ?? []).filter((v) => v.fecha >= desde).reduce((s, v) => s + Number(v.total) + Number(v.propina ?? 0), 0)
+    : 0;
+  return {
+    invertido,
+    recibido,
+    desde,
+    falta: Math.max(0, invertido - recibido),
+    materiales,
+    llaveros,
+  };
 }
 
 /** Fecha de hoy en Colombia (YYYY-MM-DD). */

@@ -1,10 +1,12 @@
 /**
- * Panel de la administradora (/admin): ventas y fichas de llaveros.
+ * Panel de la administradora (/admin): ventas, compras de material y fichas de llaveros.
  *
  * - Entra con la misma cuenta del sitio (correo + contraseña o Google).
  * - Muestra el costo (según la ficha de cada llavero), lo recibido y la
  *   ganancia, en total y por llavero.
- * - Registra, corrige y borra ventas y fichas (todo pasa por /api/admin).
+ * - Inventario de material: lo que queda, para cuántos llaveros alcanza y
+ *   cuánto falta recibir para recuperar lo invertido (lo calcula el servidor).
+ * - Registra, corrige y borra ventas, compras y fichas (todo pasa por /api/admin).
  */
 import { $, $$, h } from './lib/dom.js';
 import { formatPrice } from './lib/format.js';
@@ -37,7 +39,7 @@ async function request(path, { method = 'GET', body } = {}) {
 }
 
 const KINDS = ['ventas'];
-const state = { productos: [], ventas: [], recetas: [], resumen: null, hoy: '', filtro: '', tab: 'ventas', editing: { ventas: null, recetas: null } };
+const state = { productos: [], ventas: [], recetas: [], compras: [], resumen: null, inventario: null, hoy: '', filtro: '', tab: 'ventas', editing: { ventas: null, recetas: null, compras: null } };
 
 // ── Utilidades ──────────────────────────────────────────────────────────
 const money = (n) => formatPrice(Math.round(Number(n) || 0));
@@ -399,7 +401,9 @@ function priceFromRecipes(material, color) {
     const hit = r.materiales.find((m) => hasCost(m) && key(m.material, m.color) === want);
     if (hit) return Number(hit.costo);
   }
-  return null;
+  // Si no, a cómo salió en la compra más reciente de ese material.
+  const buy = (state.compras ?? []).find((c) => norm(c.elemento) === norm(material) && (!c.color || norm(c.color) === norm(color)));
+  return buy && Number(buy.cantidad) > 0 ? Math.round((Number(buy.total) / Number(buy.cantidad)) * 100) / 100 : null;
 }
 
 function materialRow(m = {}) {
@@ -745,8 +749,220 @@ function fillRecipeLists() {
   const mats = new Set(['Limpiapipas', 'Ojitos', 'Argolla', 'Pompón', 'Cadena']);
   const colors = new Set(COLORES_BASE);
   for (const r of state.recetas ?? []) for (const m of r.materiales) { mats.add(m.material); if (m.color) colors.add(m.color); }
+  for (const c of state.compras ?? []) { mats.add(c.elemento); if (c.color) colors.add(c.color); }
   $('[data-materiales-list]').replaceChildren(...[...mats].slice(0, 80).map((v) => h('option', { value: v })));
   $('[data-colores-list]').replaceChildren(...[...colors].map((v) => h('option', { value: v })));
+}
+
+// ── Compras de material ─────────────────────────────────────────────────
+/** Igual que en el servidor: sin tildes, mayúsculas ni espacios de más. */
+const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const normUnit = (s) => {
+  const u = norm(s).replace(/\.$/, '');
+  return !u || u === 'u' || u === 'und' || u === 'un' ? 'unidad' : u.replace(/s$/, '').replace(/e$/, '');
+};
+const buyForm = $('[data-purchase-form]');
+const buyLabel = (c) => [c.elemento, c.color].filter(Boolean).join(' ');
+const plural = (n, one, many) => `${qty(n)} ${n === 1 ? one : many}`;
+
+/** Llaveros cuya ficha usa este material (con lo que lleva uno). */
+function fichasUsing(material, color, unidad) {
+  const out = [];
+  for (const r of state.recetas ?? []) {
+    const m = r.materiales.find((x) => norm(x.material) === norm(material) && normUnit(x.unidad) === normUnit(unidad)
+      && (!norm(color) || norm(x.color) === norm(color)));
+    if (m) out.push({ nombre: r.nombre, cantidad: Number(m.cantidad) });
+  }
+  return out;
+}
+
+/** Mientras escribes la compra: a cómo sale cada unidad y para cuántos llaveros alcanza. */
+function updatePurchaseCalc() {
+  const out = $('[data-purchase-calc]', buyForm);
+  const c = num(buyForm.cantidad.value);
+  const t = num(buyForm.total.value);
+  const material = buyForm.elemento.value.trim();
+  if (!material || !(c > 0)) { out.hidden = true; return; }
+  const unidad = buyForm.unidad.value.trim() || 'unidades';
+  const parts = [];
+  if (Number.isFinite(t)) parts.push(h('p', { class: 'adm-calc__total' }, `Cada ${unitWord(unidad, 1)} te sale a `, h('b', {}, fmtUnit(t / c)), '.'));
+  const uses = fichasUsing(material, buyForm.color.value, unidad);
+  if (uses.length) {
+    parts.push(h('p', { class: 'adm-calc__q' }, `Con ${qty(c)} ${unitWord(unidad, c)} alcanza para:`));
+    parts.push(h('ul', { class: 'adm-need' }, ...uses.map((u) => h('li', {},
+      h('b', {}, plural(Math.floor(c / u.cantidad + 1e-9), 'llavero', 'llaveros')), ` ${u.nombre} `,
+      h('span', { class: 'adm-muted-inline' }, `(lleva ${qty(u.cantidad)} c/u)`)))));
+  } else {
+    parts.push(h('p', { class: 'adm-muted-inline' }, 'Ningún llavero tiene este material en su ficha (revisa que se llame igual y tenga la misma unidad).'));
+  }
+  out.replaceChildren(...parts);
+  out.hidden = false;
+}
+
+function resetPurchaseForm() {
+  state.editing.compras = null;
+  buyForm.reset();
+  buyForm.fecha.value = state.hoy;
+  buyForm.fecha.max = state.hoy;
+  $('[data-form-title]', buyForm).textContent = 'Nueva compra';
+  $('[data-submit]', buyForm).textContent = 'Guardar compra';
+  $('[data-cancel]', buyForm).hidden = true;
+  clearErrors(buyForm);
+  updatePurchaseCalc();
+}
+
+function startPurchaseEdit(c) {
+  selectSection('cuentas');
+  selectTab('compras');
+  state.editing.compras = c.id;
+  clearErrors(buyForm);
+  for (const name of ['fecha', 'elemento', 'color', 'cantidad', 'unidad', 'total', 'proveedor', 'nota']) buyForm[name].value = c[name] ?? '';
+  $('[data-form-title]', buyForm).textContent = 'Corregir compra';
+  $('[data-submit]', buyForm).textContent = 'Guardar cambios';
+  $('[data-cancel]', buyForm).hidden = false;
+  updatePurchaseCalc();
+  renderPurchases();
+  buyForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  buyForm.elemento.focus({ preventScroll: true });
+}
+
+let buyWired = false;
+function wirePurchaseForm() {
+  if (buyWired) return;
+  buyWired = true;
+  buyForm.addEventListener('input', updatePurchaseCalc);
+  $('[data-cancel]', buyForm).addEventListener('click', () => { resetPurchaseForm(); renderPurchases(); });
+  buyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors(buyForm);
+    const body = Object.fromEntries(new FormData(buyForm));
+    const button = $('[data-submit]', buyForm);
+    button.disabled = true;
+    const id = state.editing.compras;
+    try {
+      await request(id ? `/admin/compras/${id}` : '/admin/compras', { method: id ? 'PUT' : 'POST', body });
+      status(id ? 'Cambios guardados ✓' : 'Compra guardada ✓');
+      resetPurchaseForm();
+      await load();
+      buyForm.elemento.focus();
+    } catch (err) {
+      const error = $('[data-form-error]', buyForm);
+      error.textContent = err.message;
+      error.hidden = false;
+      const field = buyForm.elements.namedItem(err.field);
+      if (field instanceof HTMLElement) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+    } finally {
+      button.disabled = false;
+    }
+  });
+  resetPurchaseForm();
+}
+
+function renderPurchases() {
+  const rows = state.compras ?? [];
+  $('[data-count="compras"]').textContent = `(${rows.length})`;
+  const list = $('[data-list="compras"]');
+  $('[data-submit]', buyForm).disabled = state.compras === null;
+  if (!rows.length) {
+    list.replaceChildren(h('li', { class: 'adm-empty' }, 'Aún no hay compras. Anota aquí el material que compras al por mayor.'));
+    return;
+  }
+  list.replaceChildren(...rows.map((c) => {
+    const title = buyLabel(c);
+    const each = Number(c.cantidad) > 0 ? ` · ${fmtUnit(c.total / c.cantidad)} c/u` : '';
+    const meta = [`${qty(c.cantidad)} ${unitWord(c.unidad, c.cantidad)}${each}`, c.proveedor, c.nota].filter(Boolean).join(' · ');
+    return h('li', { class: `adm-row ${state.editing.compras === c.id ? 'is-editing' : ''}` },
+      h('div', { class: 'adm-row__main' },
+        h('span', { class: 'adm-row__date' }, fmtDate(c.fecha)),
+        h('b', { class: 'adm-row__title' }, title),
+        h('span', { class: 'adm-row__meta' }, meta)),
+      h('b', { class: 'adm-row__amount is-out' }, `−${money(c.total)}`),
+      h('div', { class: 'adm-row__actions' },
+        h('button', { type: 'button', class: 'adm-icon-btn', onclick: () => startPurchaseEdit(c), 'aria-label': `Editar ${title}` }, 'Editar'),
+        h('button', { type: 'button', class: 'adm-icon-btn adm-icon-btn--danger', onclick: () => removePurchase(c, title), 'aria-label': `Borrar ${title}` }, 'Borrar')));
+  }));
+}
+
+async function removePurchase(c, title) {
+  if (!confirm(`¿Borrar la compra de «${title}» del ${fmtDate(c.fecha)}? No se puede deshacer.`)) return;
+  try {
+    await request(`/admin/compras/${c.id}`, { method: 'DELETE' });
+    if (state.editing.compras === c.id) resetPurchaseForm();
+    status('Borrado ✓');
+    await load();
+  } catch (err) {
+    status(err.message);
+  }
+}
+
+// ── Material e inversión ────────────────────────────────────────────────
+function goToPurchaseForm() {
+  selectTab('compras');
+  buyForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  buyForm.elemento.focus({ preventScroll: true });
+}
+
+function renderStock() {
+  const box = $('[data-stock]');
+  const inv = state.inventario;
+  if (state.compras === null) {
+    box.replaceChildren(h('p', { class: 'adm-error' }, 'Falta preparar la tabla de compras: corre de nuevo backend/supabase/schema.sql en el SQL Editor de Supabase.'));
+    return;
+  }
+  if (!inv || !inv.materiales.length) {
+    box.replaceChildren(
+      h('p', { class: 't-small adm-muted' }, 'Anota lo que compras al por mayor (limpiapipas, ojitos, argollas…) y aquí verás para cuántos llaveros te alcanza y cuánto te falta vender para recuperar lo que invertiste.'),
+      h('div', { class: 'adm-actions' }, h('button', { type: 'button', class: 'btn btn--sm btn--paper', onclick: goToPurchaseForm }, '+ Registrar una compra')));
+    return;
+  }
+
+  // 1. Recuperar la inversión
+  const pct = inv.invertido > 0 ? Math.min(100, Math.round((inv.recibido / inv.invertido) * 100)) : 100;
+  const done = inv.falta <= 0;
+  const options = inv.llaveros.filter((l) => l.precio > 0).map((l) => ({ ...l, need: Math.ceil(inv.falta / l.precio) }));
+  const recover = h('div', { class: `adm-recover ${done ? 'is-done' : ''}` },
+    h('p', { class: 'adm-recover__head' },
+      ...(done
+        ? ['¡Ya recuperaste lo invertido! ', h('b', {}, `Llevas ${money(inv.recibido - inv.invertido)} de más.`)]
+        : ['Te faltan ', h('b', { class: 'adm-recover__big' }, money(inv.falta)), ' para recuperar lo que invertiste.'])),
+    h('div', { class: 'adm-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-label': 'Inversión recuperada' },
+      h('span', { class: 'adm-bar__fill', style: { width: `${pct}%` } })),
+    h('p', { class: 't-small adm-muted' },
+      `Invertiste ${money(inv.invertido)} en material y has recibido ${money(inv.recibido)} (${pct}%) desde tu primera compra, el ${fmtDate(inv.desde)}.`),
+    !done && options.length
+      ? h('div', {}, h('p', { class: 'adm-calc__q' }, 'Para recuperarlo, vende más o menos:'),
+        h('ul', { class: 'adm-need' }, ...options.map((l) => h('li', {}, h('b', {}, plural(l.need, 'llavero', 'llaveros')), ` ${l.nombre} `, h('span', { class: 'adm-muted-inline' }, `(a ${money(l.precio)})`)))))
+      : null,
+  );
+
+  // 2. Para cuántos llaveros alcanza
+  const reach = inv.llaveros.length
+    ? h('div', { class: 'adm-scroll' }, h('table', { class: 'adm-table' },
+      h('thead', {}, h('tr', {}, ...['Llavero', 'Te alcanza para', 'Se acaba primero'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, ...inv.llaveros.map((l) => h('tr', {},
+        h('th', { scope: 'row' }, l.nombre),
+        h('td', { class: l.alcanza ? '' : 'is-down' }, plural(l.alcanza, 'llavero', 'llaveros')),
+        h('td', {}, l.faltan.length ? h('span', { class: 'adm-muted-inline' }, `falta comprar: ${l.faltan.join(', ').toLowerCase()}`) : (l.limita ?? '—')))))))
+    : h('p', { class: 't-small adm-muted' }, 'Anota las fichas de los llaveros (sus materiales) para saber para cuántos alcanza.');
+
+  // 3. Lo que queda de cada material
+  const mats = h('div', { class: 'adm-scroll' }, h('table', { class: 'adm-table' },
+    h('thead', {}, h('tr', {}, ...['Material', 'Compraste', 'Usado', 'Quedan', 'c/u'].map((t) => h('th', { scope: 'col' }, t)))),
+    h('tbody', {}, ...inv.materiales.map((m) => h('tr', {},
+      h('th', { scope: 'row' }, buyLabel({ elemento: m.material, color: m.color })),
+      h('td', {}, `${qty(m.comprado)} ${unitWord(m.unidad, m.comprado)}`),
+      h('td', {}, qty(m.usado)),
+      h('td', { class: m.quedan > 0 ? '' : 'is-down' }, qty(m.quedan)),
+      h('td', {}, m.precioUnidad === null ? '—' : fmtUnit(m.precioUnidad)))))));
+
+  box.replaceChildren(
+    recover,
+    h('h3', { class: 'adm-h3' }, '¿Para cuántos llaveros me alcanza?'),
+    reach,
+    h('h3', { class: 'adm-h3' }, 'Lo que queda de cada material'),
+    h('p', { class: 't-small adm-muted' }, 'Lo usado sale de las ventas desde la primera compra de cada material, según la ficha de cada llavero.'),
+    mats,
+  );
 }
 
 // ── Secciones: cuentas y registro / catálogo de llaveros ────────────────
@@ -814,11 +1030,16 @@ function renderAll() {
   }
   fillRecipeLists();
   wireRecipeForm();
+  wirePurchaseForm();
+  buyForm.fecha.max = state.hoy;
+  if (!state.editing.compras && !buyForm.fecha.value) buyForm.fecha.value = state.hoy;
   renderFilter();
   renderStats();
   renderSummary();
   renderLists();
   renderRecipes();
+  renderPurchases();
+  renderStock();
 }
 
 await takeAuthReturn();

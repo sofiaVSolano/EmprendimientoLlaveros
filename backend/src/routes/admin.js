@@ -1,5 +1,5 @@
 /**
- * Panel de la administradora: ventas y fichas de llaveros.
+ * Panel de la administradora: ventas, compras de material y fichas de llaveros.
  *
  *   GET    /api/admin/me             ¿la sesión actual es de una administradora?
  *   GET    /api/admin/cuentas        ventas, fichas, llaveros y el resumen
@@ -7,7 +7,8 @@
  *   PUT    /api/admin/ventas/:id     la corrige
  *   DELETE /api/admin/ventas/:id     la borra
  *   (lo mismo para /api/admin/recetas: la ficha de materiales de cada
- *   llavero, de donde sale el costo de cada uno)
+ *   llavero, de donde sale el costo de cada uno; y /api/admin/compras:
+ *   material comprado al por mayor, para el inventario y la inversión)
  *   POST   /api/admin/fotos          sube la foto de una ficha (bytes de la imagen) → { url }
  *
  * Una ficha de un llavero nuevo (fuera del catálogo) entra a las cuentas
@@ -19,7 +20,7 @@
 import express, { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { config } from '../config/index.js';
-import { LedgerError, cleanRecipe, cleanSale, fichaId, isFichaId, summarize, todayIn } from '../services/ledger.js';
+import { LedgerError, cleanPurchase, cleanRecipe, cleanSale, fichaId, inventory, isFichaId, summarize, todayIn } from '../services/ledger.js';
 import { PHOTO_MAX_BYTES } from '../services/photos.js';
 import { loadUser, sameOrigin } from './auth.js';
 
@@ -76,16 +77,20 @@ export function createAdminRouter({ accounts, ledger, catalog, photos, adminEmai
 
   router.get('/cuentas', async (_req, res) => {
     // Las fichas son lo más nuevo: si falta su tabla (schema.sql sin correr), el resto sigue andando.
-    const [ventas, recetas] = await Promise.all([
+    const [ventas, recetas, compras] = await Promise.all([
       ledger.list('ventas'),
       ledger.list('recetas').catch(() => null),
+      ledger.list('compras').catch(() => null),
     ]);
     const productos = products(recetas);
+    const names = productos.map((p) => ({ id: p.id, name: p.nombre, price: p.precio }));
     res.json({
       productos,
       ventas,
       recetas,
-      resumen: summarize(recetas, ventas, productos.map((p) => ({ id: p.id, name: p.nombre }))),
+      compras,
+      resumen: summarize(recetas, ventas, names),
+      inventario: inventory(compras, recetas, ventas, names),
       hoy: todayIn(),
       fotos: Boolean(photos?.enabled),
     });
@@ -96,13 +101,13 @@ export function createAdminRouter({ accounts, ledger, catalog, photos, adminEmai
     res.status(201).json({ url: await photos.save(req.body) });
   });
 
-  const cleaners = { ventas: cleanSale, recetas: cleanRecipe };
+  const cleaners = { ventas: cleanSale, recetas: cleanRecipe, compras: cleanPurchase };
   const clean = async (kind, body) => ({
     ...cleaners[kind](body, {
       catalog,
       today: todayIn(),
       isPhotoUrl: (u) => Boolean(photos?.isPhotoUrl(u)),
-      fichas: kind !== 'recetas' && isFichaId(body?.producto) ? await currentFichas() : null,
+      fichas: kind === 'ventas' && isFichaId(body?.producto) ? await currentFichas() : null,
     }),
   });
 

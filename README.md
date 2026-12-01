@@ -99,10 +99,12 @@ Cada sección tiene su propia dirección y se muestra sola: `/` (inicio), `/prod
 
 Página privada para llevar las cuentas del negocio, con dos secciones:
 
-- **Cuentas y registro:** el resumen y dos pestañas para registrar: **Ventas** y **Registrar llavero** (sus materiales).
+- **Cuentas y registro:** el resumen, el inventario de material y tres pestañas para registrar: **Ventas**, **Compras de material** y **Registrar llavero** (sus materiales).
 - **Catálogo de llaveros** (`/admin#catalogo`): todos los llaveros, cada uno con sus materiales, costo y la calculadora de material. Los del catálogo que aún no tienen materiales muestran «+ Anotar sus materiales».
 
-- **Ventas:** qué llavero (o un personalizado), cantidad, cuánto recibiste, cliente y nota. El precio del catálogo se llena solo.
+- **Ventas:** qué llavero (o un personalizado), cantidad, cuánto recibiste, propina (aparte), cliente y nota. El precio del catálogo se llena solo.
+- **Compras de material:** lo que compras al por mayor (material, color, cantidad, unidad, cuánto pagaste). Al escribirla dice a cómo sale cada unidad y para cuántos llaveros alcanza.
+- **Material e inversión:** cuánto invertiste en compras y cuánto falta recibir para recuperarlo (y cuántos llaveros de cada uno son), lo que queda de cada material y para cuántos llaveros completos alcanza. Lo usado sale de las ventas desde la primera compra de cada material × lo que dice su ficha. Para que cuadre, escribe el material igual que en las fichas (mayúsculas y tildes no importan; una compra sin color sirve para cualquier color).
 - **Resumen:** costo, recibido y ganancia, en total y por llavero. El costo sale de la ficha de cada llavero (lo que cuesta hacer uno × los vendidos); si vendiste uno sin ficha con precios, el panel lo avisa. «Ver» filtra todo por un llavero.
 - **Llaveros:** la ficha de cada llavero (del catálogo o uno nuevo) con lo que lleva uno solo: material, color, cantidad, unidad y precio por unidad, es decir, a cómo lo compraste (se llena solo si otra ficha ya tiene ese material y color). Muestra el costo por llavero, la ganancia por cada uno y calcula cuánto material necesitas para hacer varios.
   - Cada ficha puede llevar una **foto** de cómo queda (se achica en el navegador y se guarda en Supabase Storage, balde público «fichas», que se crea solo). Las del catálogo muestran su foto del catálogo si no subes otra.
@@ -112,7 +114,7 @@ Página privada para llevar las cuentas del negocio, con dos secciones:
 
 **Cómo activarlo:**
 
-1. Correr de nuevo [`backend/supabase/schema.sql`](backend/supabase/schema.sql) en el SQL Editor de Supabase (crea las tablas `ventas` y `recetas`; no borra nada. La tabla `compras` queda de antes, pero el panel ya no la usa).
+1. Correr de nuevo [`backend/supabase/schema.sql`](backend/supabase/schema.sql) en el SQL Editor de Supabase (crea las tablas `ventas`, `compras` y `recetas`; no borra nada).
 2. Poner tu correo en `ADMIN_EMAILS` (en `backend/.env` y en el panel de Render). Pueden ser varios, separados por coma.
 3. Entrar a `/admin` con esa misma cuenta del sitio (correo y contraseña, o Google).
    Para que Google vuelva al panel, agrega `https://tu-sitio/admin` en Supabase → Authentication → URL Configuration → Redirect URLs.
