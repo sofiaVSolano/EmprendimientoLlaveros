@@ -546,6 +546,7 @@ function resetRecipeForm() {
 }
 
 function startRecipeEdit(r) {
+  selectSection('cuentas');
   selectTab('recetas');
   state.editing.recetas = r.id;
   clearErrors(recipeForm);
@@ -605,7 +606,7 @@ function wireRecipeForm() {
     const id = state.editing.recetas;
     try {
       await request(id ? `/admin/recetas/${id}` : '/admin/recetas', { method: id ? 'PUT' : 'POST', body });
-      status(id ? 'Cambios guardados ✓' : 'Llavero guardado ✓');
+      status(id ? 'Cambios guardados ✓' : 'Llavero guardado ✓ (míralo en el catálogo)');
       resetRecipeForm();
       await load();
     } catch (err) {
@@ -670,20 +671,57 @@ function recipeCard(r) {
   );
 }
 
+/** Tarjeta de un llavero del catálogo que aún no tiene materiales anotados. */
+function emptyCard(p) {
+  return h('article', { class: 'adm-recipe adm-recipe--empty' },
+    h('header', { class: 'adm-recipe__head' },
+      p.foto
+        ? h('span', { class: 'adm-recipe__photo' }, h('img', { src: p.foto, alt: '', loading: 'lazy', width: 88, height: 88 }))
+        : h('span', { class: 'adm-recipe__photo adm-recipe__photo--empty', 'aria-hidden': 'true' }, '✿'),
+      h('h3', { class: 'adm-recipe__title' }, p.nombre, h('span', { class: 'adm-tag' }, p.disponible ? 'Del catálogo' : 'Ya no se vende'))),
+    h('p', { class: 'adm-recipe__money' }, p.precio !== null && p.precio !== undefined ? ['Precio: ', h('b', {}, money(p.precio)), ' · '] : null,
+      h('span', { class: 'adm-muted-inline' }, 'Aún no tiene materiales anotados.')),
+    h('div', { class: 'adm-actions' },
+      h('button', { type: 'button', class: 'btn btn--sm btn--paper', onclick: () => startRecipeFor(p.id) }, '+ Anotar sus materiales')),
+  );
+}
+
+/** Catálogo: todos los llaveros (los del catálogo, tengan o no ficha, y los nuevos). */
 function renderRecipes() {
   const list = $('[data-list="recetas"]');
   const missingTable = state.recetas === null;
   $('[data-recipes-missing]').hidden = !missingTable;
   $('[data-submit]', recipeForm).disabled = missingTable;
-  // Un llavero nuevo se filtra por su id en las cuentas («ficha-N»).
-  const rows = (state.recetas ?? []).filter((r) => !state.filtro || (r.producto_id ?? `ficha-${r.id}`) === state.filtro);
-  $('[data-count="recetas"]').textContent = `(${rows.length})`;
-  if (missingTable) { list.replaceChildren(); return; }
-  if (!rows.length) {
-    list.replaceChildren(h('p', { class: 'adm-empty' }, state.filtro ? 'Este llavero aún no tiene ficha.' : 'Aún no hay llaveros. Crea la ficha del primero ←'));
+  const recetas = state.recetas ?? [];
+  const cards = [];
+  // Primero los del catálogo, en su orden; luego los nuevos (fichas sin producto del catálogo).
+  for (const p of state.productos.filter((x) => !x.ficha)) {
+    const own = recetas.filter((r) => r.producto_id === p.id);
+    if (own.length) cards.push(...own.map(recipeCard));
+    else if (p.disponible) cards.push(emptyCard(p));
+  }
+  cards.push(...recetas.filter((r) => !r.producto_id).map(recipeCard));
+  $('[data-count="catalogo"]').textContent = `(${cards.length})`;
+  if (!cards.length) {
+    list.replaceChildren(h('p', { class: 'adm-empty' }, 'Aún no hay llaveros.'));
     return;
   }
-  list.replaceChildren(...rows.map(recipeCard));
+  list.replaceChildren(...cards);
+}
+
+/** Abre el formulario de registro para anotar los materiales de un llavero del catálogo. */
+function startRecipeFor(productId) {
+  resetRecipeForm();
+  recipeForm.producto.value = productId;
+  recipeForm.producto.dispatchEvent(new Event('change'));
+  goToRecipeForm();
+}
+
+function goToRecipeForm() {
+  selectSection('cuentas');
+  selectTab('recetas');
+  recipeForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  recipeForm.nombre.focus({ preventScroll: true });
 }
 
 async function removeRecipe(r) {
@@ -705,6 +743,32 @@ function fillRecipeLists() {
   $('[data-materiales-list]').replaceChildren(...[...mats].slice(0, 80).map((v) => h('option', { value: v })));
   $('[data-colores-list]').replaceChildren(...[...colors].map((v) => h('option', { value: v })));
 }
+
+// ── Secciones: cuentas y registro / catálogo de llaveros ────────────────
+function selectSection(name) {
+  for (const btn of $$('[data-section]')) {
+    const on = btn.dataset.section === name;
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+  }
+  for (const panel of $$('[data-section-panel]')) panel.hidden = panel.dataset.sectionPanel !== name;
+  // /admin#catalogo abre directo el catálogo (sirve para guardarlo de favorito).
+  history.replaceState(null, '', name === 'catalogo' ? '#catalogo' : location.pathname);
+}
+if (location.hash === '#catalogo') selectSection('catalogo');
+for (const btn of $$('[data-section]')) {
+  btn.addEventListener('click', () => selectSection(btn.dataset.section));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const next = btn.dataset.section === 'cuentas' ? 'catalogo' : 'cuentas';
+    selectSection(next);
+    $(`[data-section="${next}"]`).focus();
+  });
+}
+$('[data-new-recipe]').addEventListener('click', () => {
+  resetRecipeForm();
+  goToRecipeForm();
+});
 
 // ── Pestañas ────────────────────────────────────────────────────────────
 function selectTab(kind) {

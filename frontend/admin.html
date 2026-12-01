@@ -63,6 +63,13 @@
 
     <!-- Panel -->
     <div class="adm-panel" data-state="panel" hidden>
+      <nav class="adm-nav" role="tablist" aria-label="Secciones del panel">
+        <button class="adm-nav__btn" role="tab" type="button" id="sec-cuentas" aria-controls="seccion-cuentas" aria-selected="true" data-section="cuentas">Cuentas y registro</button>
+        <button class="adm-nav__btn" role="tab" type="button" id="sec-catalogo" aria-controls="seccion-catalogo" aria-selected="false" tabindex="-1" data-section="catalogo">Catálogo de llaveros <span data-count="catalogo"></span></button>
+      </nav>
+
+      <!-- ═══ Sección 1: cuentas y registro ═══ -->
+      <div class="adm-section" role="tabpanel" id="seccion-cuentas" aria-labelledby="sec-cuentas" data-section-panel="cuentas">
       <section aria-labelledby="resumen-title">
         <div class="adm-head">
           <h1 class="t-title" id="resumen-title">Cómo va el negocio</h1>
@@ -76,7 +83,7 @@
 
       <section class="adm-card adm-table-card" aria-labelledby="por-llavero">
         <h2 class="adm-h2" id="por-llavero">Por llavero</h2>
-        <p class="t-small adm-muted">El costo sale de la ficha de cada llavero (pestaña «Llaveros»): lo que cuesta hacer uno × los que vendiste.</p>
+        <p class="t-small adm-muted">El costo sale de los materiales de cada llavero (ver «Catálogo de llaveros»): lo que cuesta hacer uno × los que vendiste.</p>
         <p class="adm-warn t-small" data-sin-costo hidden></p>
         <div class="adm-scroll">
           <table class="adm-table" data-summary>
@@ -89,9 +96,9 @@
         </div>
       </section>
 
-      <div class="adm-tabs" role="tablist" aria-label="Registros">
+      <div class="adm-tabs" role="tablist" aria-label="Registrar">
         <button class="adm-tab" role="tab" type="button" id="tab-ventas" aria-controls="panel-ventas" aria-selected="true" data-tab="ventas">Ventas <span data-count="ventas"></span></button>
-        <button class="adm-tab" role="tab" type="button" id="tab-recetas" aria-controls="panel-recetas" aria-selected="false" tabindex="-1" data-tab="recetas">Llaveros <span data-count="recetas"></span></button>
+        <button class="adm-tab" role="tab" type="button" id="tab-recetas" aria-controls="panel-recetas" aria-selected="false" tabindex="-1" data-tab="recetas">Registrar llavero</button>
       </div>
 
       <!-- Ventas -->
@@ -148,11 +155,11 @@
         </div>
       </section>
 
-      <!-- Llaveros: ficha de materiales de cada uno -->
-      <section class="adm-split adm-split--wide" role="tabpanel" id="panel-recetas" aria-labelledby="tab-recetas" data-panel="recetas" hidden>
+      <!-- Registrar llavero: sus materiales (se ven en el catálogo) -->
+      <section class="adm-recipe-panel" role="tabpanel" id="panel-recetas" aria-labelledby="tab-recetas" data-panel="recetas" hidden>
         <form class="adm-card adm-form" data-recipe-form novalidate>
           <h2 class="adm-h2" data-form-title>Nuevo llavero</h2>
-          <p class="t-small adm-muted">Anota lo que lleva <b>un</b> llavero y a cómo te salió cada material: de ahí sale el costo en las cuentas. Abajo te calculo cuánto necesitas para hacer varios.</p>
+          <p class="t-small adm-muted">Anota lo que lleva <b>un</b> llavero y a cómo te salió cada material: de ahí sale el costo en las cuentas. Lo verás en «Catálogo de llaveros».</p>
           <div class="field-row">
             <label class="field">
               <span class="field__label">¿Es del catálogo?</span>
@@ -204,12 +211,21 @@
             <button class="btn btn--sm btn--ghost" type="button" data-cancel hidden>Cancelar</button>
           </div>
         </form>
-        <div class="adm-card adm-list-card">
-          <h2 class="adm-h2">Mis llaveros</h2>
-          <p class="adm-error" data-recipes-missing hidden>Falta crear la tabla de llaveros: corre de nuevo <code>backend/supabase/schema.sql</code> en el SQL Editor de Supabase.</p>
-          <div class="adm-recipes" data-list="recetas"></div>
-        </div>
       </section>
+      </div>
+
+      <!-- ═══ Sección 2: catálogo de llaveros ═══ -->
+      <div class="adm-section" role="tabpanel" id="seccion-catalogo" aria-labelledby="sec-catalogo" data-section-panel="catalogo" hidden>
+        <div class="adm-head">
+          <div>
+            <h1 class="t-title">Catálogo de llaveros</h1>
+            <p class="t-small adm-muted adm-head__sub">Cada llavero con lo que lleva uno solo, lo que cuesta y cuánto material necesitas para hacer varios.</p>
+          </div>
+          <button class="btn btn--ink btn--sm" type="button" data-new-recipe>+ Registrar llavero</button>
+        </div>
+        <p class="adm-error" data-recipes-missing hidden>Falta crear la tabla de llaveros: corre de nuevo <code>backend/supabase/schema.sql</code> en el SQL Editor de Supabase.</p>
+        <div class="adm-catalog" data-list="recetas"></div>
+      </div>
     </div>
   </main>
 

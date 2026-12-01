@@ -116,6 +116,12 @@ export function createApp({ catalog = loadCatalog(), aiPreview, accounts, ledger
     dotfiles: 'ignore',
     extensions: ['html'],
     maxAge: config.isProduction ? '1h' : 0,
+    // JS y CSS no llevan versión en el nombre: si el navegador guardara uno viejo,
+    // tras publicar se mezclaría con el HTML nuevo y la página se rompería.
+    // «no-cache» = siempre pregunta (con ETag, casi siempre responde 304 sin bajar nada).
+    setHeaders: (res, file) => {
+      if (/\.(js|mjs|css)$/.test(file)) res.set('Cache-Control', 'no-cache');
+    },
   });
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();

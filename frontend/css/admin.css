@@ -102,6 +102,29 @@
   }
   .adm-link:hover { color: var(--link); }
 
+  /* ── Secciones (cuentas / catálogo) ─────────────────────────────────── */
+  .adm-nav {
+    display: flex; flex-wrap: wrap; gap: var(--space-2);
+    padding: .35rem; border: var(--border); border-radius: var(--radius-pill);
+    background: var(--bg-raised); justify-self: start;
+  }
+  .adm-nav__btn {
+    padding: .6rem 1.3rem; border: 0; border-radius: var(--radius-pill);
+    background: transparent; cursor: pointer; font-weight: var(--fw-black); font-size: 1.02rem;
+  }
+  .adm-nav__btn:hover { background: var(--pollito-300); }
+  .adm-nav__btn[aria-selected='true'] { background: var(--ink); color: var(--pollito-500); }
+  .adm-nav__btn span { font-weight: var(--fw-regular); opacity: .8; }
+  .adm-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .adm-section[hidden] { display: none; }
+  .adm-head__sub { margin: var(--space-1) 0 0; }
+
+  /* Catálogo: una tarjeta por llavero */
+  .adm-catalog { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); align-items: start; }
+  .adm-recipe--empty { background: var(--bg-raised); border-style: dashed; }
+  .adm-recipe__price { margin: 0; color: var(--ink-soft); font-size: var(--fs-small); }
+  .adm-recipe-panel { max-width: 48rem; }
+
   /* ── Pestañas ───────────────────────────────────────────────────────── */
   .adm-tabs { display: flex; gap: var(--space-2); margin-bottom: calc(-1 * var(--space-3)); }
   .adm-tab {

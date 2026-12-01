@@ -97,7 +97,10 @@ Cada sección tiene su propia dirección y se muestra sola: `/` (inicio), `/prod
 
 ## Panel de la administradora (`/admin`)
 
-Página privada para llevar las cuentas del negocio:
+Página privada para llevar las cuentas del negocio, con dos secciones:
+
+- **Cuentas y registro:** el resumen y dos pestañas para registrar: **Ventas** y **Registrar llavero** (sus materiales).
+- **Catálogo de llaveros** (`/admin#catalogo`): todos los llaveros, cada uno con sus materiales, costo y la calculadora de material. Los del catálogo que aún no tienen materiales muestran «+ Anotar sus materiales».
 
 - **Ventas:** qué llavero (o un personalizado), cantidad, cuánto recibiste, cliente y nota. El precio del catálogo se llena solo.
 - **Resumen:** costo, recibido y ganancia, en total y por llavero. El costo sale de la ficha de cada llavero (lo que cuesta hacer uno × los vendidos); si vendiste uno sin ficha con precios, el panel lo avisa. «Ver» filtra todo por un llavero.

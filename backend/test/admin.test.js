@@ -133,6 +133,12 @@ test('La página /admin se sirve sin indexar', async () => {
   assert.equal((await fetch(`${base}/css/admin.css`)).status, 200);
 });
 
+test('JS y CSS siempre se revalidan (tras publicar no se mezcla un script viejo con la página nueva)', async () => {
+  for (const file of ['/js/admin.js', '/css/admin.css', '/js/main.js']) {
+    assert.equal((await fetch(`${base}${file}`)).headers.get('cache-control'), 'no-cache', file);
+  }
+});
+
 test('Google puede volver al panel', async () => {
   const res = await fetch(`${base}/api/auth/google?volver=admin`, { redirect: 'manual' });
   assert.match(decodeURIComponent(res.headers.get('location')), /redirect_to=http:\/\/127\.0\.0\.1:\d+\/admin$/);
