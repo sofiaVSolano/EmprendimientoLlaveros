@@ -182,6 +182,63 @@
           "alt": "Llavero Reno Exótico visto por detrás"
         }
       ]
+    },
+    {
+      "id": "reno-macho",
+      "name": "Reno Macho",
+      "tagline": "Listo para la Navidad con su gorro rojo",
+      "description": "Reno café de limpiapipas, con cuernos café oscuro, gorro navideño rojo con pompón blanco, ojos saltones y una nariz roja de pompón.",
+      "available": true,
+      "theme": {
+        "main": "#FF4D4D",
+        "accent": "#FFFFFF"
+      },
+      "colors": [
+        "Café",
+        "Rojo",
+        "Blanco"
+      ],
+      "images": [
+        {
+          "src": "/media/products/reno-macho-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Reno Macho visto de frente: reno café con gorro navideño rojo y nariz roja"
+        },
+        {
+          "src": "/media/products/reno-macho-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Reno Macho visto por detrás, con su gorro rojo y cuernos café"
+        }
+      ]
+    },
+    {
+      "id": "reno-hembra",
+      "name": "Reno Hembra",
+      "tagline": "Gorro navideño con moñito rosado",
+      "description": "Reno café de limpiapipas, con cuernos café oscuro, gorro navideño rojo con pompón blanco y un moñito rosado, ojos saltones y nariz roja de pompón.",
+      "available": true,
+      "theme": {
+        "main": "#FF8FCB",
+        "accent": "#FF4D4D"
+      },
+      "colors": [
+        "Café",
+        "Rojo",
+        "Blanco",
+        "Rosado"
+      ],
+      "images": [
+        {
+          "src": "/media/products/reno-hembra-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Reno Hembra visto de frente: reno café con gorro navideño rojo, moñito rosado y nariz roja"
+        },
+        {
+          "src": "/media/products/reno-hembra-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Reno Hembra visto por detrás, con su gorro rojo y moñito rosado"
+        }
+      ]
     }
   ]
 }

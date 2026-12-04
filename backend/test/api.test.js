@@ -27,12 +27,12 @@ test('GET /api/products lista el catálogo real', async () => {
   const res = await fetch(`${base}/api/products`);
   assert.equal(res.status, 200);
   const { products } = await res.json();
-  assert.deepEqual(products.map((p) => p.id), ['pollito-rana', 'pinguino', 'abeja', 'pato', 'reno-exotico']);
+  assert.deepEqual(products.map((p) => p.id), ['pollito-rana', 'pinguino', 'abeja', 'pato', 'reno-exotico', 'reno-macho', 'reno-hembra']);
   assert.ok(products.every((p) => p.price === 5000), 'todos usan el precio central');
   // Colección: los exóticos salen en su propia sección; el resto son clásicos.
   assert.deepEqual(
     products.map((p) => p.collection),
-    ['clasicos', 'clasicos', 'clasicos', 'clasicos', 'exoticos'],
+    ['clasicos', 'clasicos', 'clasicos', 'clasicos', 'exoticos', 'clasicos', 'clasicos'],
   );
 });
 
