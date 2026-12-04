@@ -198,6 +198,11 @@
         "Rojo",
         "Blanco"
       ],
+      "size": {
+        "height": 7,
+        "width": 8,
+        "widthFrom": "de cuerno a cuerno"
+      },
       "images": [
         {
           "src": "/media/products/reno-macho-frente.webp",
@@ -227,6 +232,11 @@
         "Blanco",
         "Rosado"
       ],
+      "size": {
+        "height": 7,
+        "width": 8,
+        "widthFrom": "de cuerno a cuerno"
+      },
       "images": [
         {
           "src": "/media/products/reno-hembra-frente.webp",
