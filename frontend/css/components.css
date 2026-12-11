@@ -226,6 +226,24 @@
 .buy__order { flex: 1 1 14rem; white-space: nowrap; }
 .buy__bag { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); width: 100%; padding-top: var(--space-3); border-top: 2px dashed rgb(42 10 31 / .25); }
 .buy__bag .btn { flex: 1 1 auto; }
+/* Opciones de armado: llavero (argolla) o prendedor (gancho) */
+.buy__options { display: flex; flex-wrap: wrap; gap: var(--space-2); width: 100%; margin: 0; padding: 0; border: 0; }
+.buy__options legend { padding: 0; margin-bottom: var(--space-2); font-family: var(--font-hand); font-size: 1.15rem; }
+.buy__option { position: relative; flex: 1 1 10rem; cursor: pointer; }
+.buy__option input { position: absolute; opacity: 0; pointer-events: none; }
+.buy__option span {
+  display: flex; flex-direction: column; gap: .1rem;
+  padding: .5rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  line-height: 1.2;
+  transition: background var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+.buy__option b { font-weight: var(--fw-black); }
+.buy__option small { font-size: var(--fs-small); }
+.buy__option input:checked + span { background: var(--main); box-shadow: 3px 3px 0 var(--ink); }
+.buy__option input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
 
 /* Selector de vistas (frente / lado / espalda) */
 .views { position: absolute; bottom: 0; left: 50%; translate: -50% 40%; display: flex; gap: var(--space-2); z-index: 3; }

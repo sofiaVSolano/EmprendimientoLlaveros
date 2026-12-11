@@ -29,21 +29,32 @@ export function buildWhatsappLink(message, number = config.whatsappNumber) {
   return url.toString();
 }
 
-/** "¡Hola! Me interesa pedir el llavero Pingüino. ¿Está disponible?" */
-export function buildProductMessage(product) {
-  return config.messages.product(product.name);
+/** «prendedor (con gancho para la ropa)»: la opción como se lee en un mensaje. */
+export function describeOption(option) {
+  const label = option.label.toLowerCase();
+  return option.detail ? `${label} (${option.detail})` : label;
+}
+
+/**
+ * "¡Hola! Me interesa pedir el llavero Pingüino. ¿Está disponible?"
+ * Con opción: "¡Hola! Me interesa pedir Papá Noel como prendedor (con gancho…). ¿Está disponible?"
+ */
+export function buildProductMessage(product, option = null) {
+  return option
+    ? config.messages.productOption(product.name, describeOption(option))
+    : config.messages.product(product.name);
 }
 
 /**
  * Pedido de varios llaveros (bolsita).
- * @param {{product: object, quantity: number}[]} lines
+ * @param {{product: object, quantity: number, option?: object|null}[]} lines
  * @param {{name?: string, city?: string, notes?: string}} customer
  */
 export function buildOrderMessage(lines, customer = {}) {
   const total = lines.reduce((sum, l) => sum + l.product.price * l.quantity, 0);
   const units = lines.reduce((sum, l) => sum + l.quantity, 0);
   const rows = lines.map(
-    (l) => `• ${l.quantity} × ${l.product.name} (${formatPrice(l.product.price)} c/u) = ${formatPrice(l.product.price * l.quantity)}`,
+    (l) => `• ${l.quantity} × ${l.product.name}${l.option ? ` — ${describeOption(l.option)}` : ''} (${formatPrice(l.product.price)} c/u) = ${formatPrice(l.product.price * l.quantity)}`,
   );
 
   const parts = [

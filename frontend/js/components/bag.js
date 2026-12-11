@@ -7,6 +7,7 @@ import { api } from '../lib/api.js';
 import { formatPrice } from '../lib/format.js';
 import { openWhatsapp } from '../lib/open-whatsapp.js';
 import { toast } from './toast.js';
+import { parseBagKey } from '../lib/bag-store.js';
 
 export function initBag(store, productsById) {
   const dialog = $('[data-bag]');
@@ -43,14 +44,20 @@ export function initBag(store, productsById) {
   });
 
   function render(s) {
-    const entries = s.entries().filter(([id]) => productsById.has(id));
+    // Cada línea: producto + opción elegida (si el producto tiene opciones).
+    const entries = s.entries().flatMap(([key, qty]) => {
+      const { productId, option } = parseBagKey(key);
+      const p = productsById.get(productId);
+      if (!p) return [];
+      const opt = p.options?.length ? (p.options.find((o) => o.id === option) ?? p.options[0]) : null;
+      return [{ key, qty, p, opt }];
+    });
     empty.hidden = entries.length > 0;
     checkout.hidden = entries.length === 0;
     errorEl.hidden = true;
 
     list.replaceChildren(
-      ...entries.map(([id, qty]) => {
-        const p = productsById.get(id);
+      ...entries.map(({ key: id, qty, p, opt }) => {
         const qtyOut = h('output', {}, String(qty));
         return h(
           'li',
@@ -60,6 +67,7 @@ export function initBag(store, productsById) {
             'div',
             {},
             h('p', { class: 'bag-line__name' }, p.name),
+            opt ? h('p', { class: 'bag-line__option' }, opt.detail ? `${opt.label} · ${opt.detail}` : opt.label) : null,
             h('p', { class: 'bag-line__price' }, `${formatPrice(p.price)} c/u`),
           ),
           h(
@@ -79,7 +87,7 @@ export function initBag(store, productsById) {
     );
 
     // Total estimado en pantalla; el servidor recalcula el definitivo.
-    const total = entries.reduce((sum, [id, qty]) => sum + productsById.get(id).price * qty, 0);
+    const total = entries.reduce((sum, { p, qty }) => sum + p.price * qty, 0);
     totalEl.textContent = formatPrice(total);
   }
 
@@ -92,7 +100,10 @@ export function initBag(store, productsById) {
     try {
       await openWhatsapp(async () => {
         const { url } = await api.createOrder({
-          items: store.entries().map(([productId, quantity]) => ({ productId, quantity })),
+          items: store.entries().map(([key, quantity]) => {
+            const { productId, option } = parseBagKey(key);
+            return option ? { productId, option, quantity } : { productId, quantity };
+          }),
           customer: {
             name: data.get('name')?.toString() ?? '',
             city: data.get('city')?.toString() ?? '',

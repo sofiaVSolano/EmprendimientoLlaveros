@@ -27,18 +27,19 @@ test('GET /api/products lista el catálogo real', async () => {
   const res = await fetch(`${base}/api/products`);
   assert.equal(res.status, 200);
   const { products } = await res.json();
-  assert.deepEqual(products.map((p) => p.id), ['pollito-rana', 'pinguino', 'abeja', 'pato', 'reno-exotico', 'reno-macho', 'reno-hembra']);
+  assert.deepEqual(products.map((p) => p.id), ['pollito-rana', 'pinguino', 'abeja', 'pato', 'reno-exotico', 'reno-macho', 'reno-hembra', 'papa-noel', 'mama-noel']);
   assert.ok(products.every((p) => p.price === 5000), 'todos usan el precio central');
   // Colección: los exóticos salen en su propia sección; el resto son clásicos.
   assert.deepEqual(
     products.map((p) => p.collection),
-    ['clasicos', 'clasicos', 'clasicos', 'clasicos', 'exoticos', 'clasicos', 'clasicos'],
+    ['clasicos', 'clasicos', 'clasicos', 'clasicos', 'exoticos', 'clasicos', 'clasicos', 'clasicos', 'clasicos'],
   );
 });
 
 test('Cada producto trae su enlace de pedido con el mensaje exacto', async () => {
   const { products } = await (await fetch(`${base}/api/products`)).json();
-  for (const p of products) {
+  // Los que tienen opciones (llavero / prendedor) se prueban aparte.
+  for (const p of products.filter((x) => !x.options.length)) {
     const url = new URL(p.orderUrl);
     assert.equal(url.protocol, 'https:');
     assert.equal(url.host, 'wa.me');
@@ -91,6 +92,36 @@ test('POST /api/orders calcula el total en el servidor', async () => {
   assert.match(text, /^¡Hola! Me interesa pedir estos llaveros:/);
   assert.match(text, /3 × Pingüino/);
   assert.match(text, /Mi nombre: Ana/);
+});
+
+test('Papá Noel y Mamá Noel se piden de llavero o de prendedor', async () => {
+  const { products } = await (await fetch(`${base}/api/products`)).json();
+  const papa = products.find((p) => p.id === 'papa-noel');
+  assert.deepEqual(papa.options.map((o) => o.id), ['llavero', 'prendedor']);
+  const text = (url) => decodeURIComponent(url.split('text=')[1]);
+  assert.equal(text(papa.orderUrl), '¡Hola! Me interesa pedir Papá Noel como llavero (con argolla). ¿Está disponible?');
+  assert.match(text(papa.options[1].orderUrl), /Papá Noel como prendedor \(con gancho para la ropa\)/);
+  // Los demás no traen opciones y su mensaje no cambia.
+  const abeja = products.find((p) => p.id === 'abeja');
+  assert.deepEqual(abeja.options, []);
+  assert.match(text(abeja.orderUrl), /pedir el llavero Abeja\./);
+
+  const res = await post('/api/orders', {
+    items: [
+      { productId: 'papa-noel', option: 'prendedor', quantity: 2 },
+      { productId: 'papa-noel', option: 'llavero', quantity: 1 },
+      { productId: 'mama-noel', quantity: 1 },
+      { productId: 'papa-noel', option: 'prendedor', quantity: 1 },
+    ],
+  });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.units, 5);
+  assert.match(data.message, /3 × Papá Noel — prendedor \(con gancho para la ropa\)/);
+  assert.match(data.message, /1 × Papá Noel — llavero \(con argolla\)/);
+  assert.match(data.message, /1 × Mamá Noel — llavero \(con argolla\)/);
+
+  assert.equal((await post('/api/orders', { items: [{ productId: 'papa-noel', option: 'iman', quantity: 1 }] })).status, 400);
 });
 
 test('POST /api/orders rechaza productos inexistentes y cantidades inválidas', async () => {

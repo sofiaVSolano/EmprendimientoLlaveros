@@ -85,6 +85,30 @@ function specimen(product, index, { swing, onAdd, badges }) {
     h('button', { type: 'button', 'aria-label': 'Agregar uno', onclick: () => setQty(quantity + 1) }, '+'),
   );
 
+  // Opciones de armado (p. ej. llavero con argolla o prendedor con gancho).
+  const options = product.options ?? [];
+  let selected = options[0] ?? null;
+  const optionPicker = options.length > 1
+    ? h(
+      'fieldset',
+      { class: 'buy__options' },
+      h('legend', {}, '¿Cómo lo quieres?'),
+      options.map((o, i) =>
+        h('label', { class: 'buy__option' },
+          h('input', {
+            type: 'radio',
+            name: `opt-${product.id}`,
+            value: o.id,
+            checked: i === 0,
+            onchange: () => {
+              selected = o;
+              if (orderLink && isWhatsappUrl(o.orderUrl)) orderLink.href = o.orderUrl;
+            },
+          }),
+          h('span', {}, h('b', {}, o.label), o.detail ? h('small', {}, o.detail) : null))),
+    )
+    : null;
+
   // Pedido directo: enlace real a WhatsApp construido por el backend
   // («¡Hola! Me interesa pedir el llavero X. ¿Está disponible?»).
   const orderLink = isWhatsappUrl(product.orderUrl)
@@ -142,6 +166,7 @@ function specimen(product, index, { swing, onAdd, badges }) {
       h(
         'div',
         { class: 'card buy' },
+        optionPicker,
         h('p', { class: 'buy__price' }, h('b', {}, formatPrice(product.price)), h('small', {}, 'c/u')),
         orderLink,
         h(
@@ -154,7 +179,7 @@ function specimen(product, index, { swing, onAdd, badges }) {
               class: 'btn btn--paper',
               type: 'button',
               onclick: () => {
-                onAdd(product, quantity, img);
+                onAdd(product, quantity, img, selected);
                 setQty(1);
                 swing.nudge(hanger, 6);
               },

@@ -1,11 +1,23 @@
 /**
- * Estado de la bolsita (carrito). Solo guarda ids y cantidades; los precios
+ * Estado de la bolsita (carrito). Solo guarda claves (id + opción) y cantidades; los precios
  * siempre vienen del catálogo y el total definitivo lo calcula el servidor.
  */
 const STORAGE_KEY = 'pompi:bag:v1';
 const MAX_QTY = 50;
 
-export function createBagStore(validIds) {
+/**
+ * Cada línea se guarda con una clave: el id del producto y, si la tiene, la
+ * opción elegida («papa-noel:prendedor»). Así el mismo llavero puede ir en
+ * dos líneas distintas (uno de llavero y otro de prendedor).
+ */
+export const bagKey = (productId, option = '') => (option ? `${productId}:${option}` : productId);
+export function parseBagKey(key) {
+  const [productId, option = ''] = key.split(':');
+  return { productId, option };
+}
+
+/** `isValid(key)` dice si una clave guardada sigue existiendo en el catálogo. */
+export function createBagStore(isValid) {
   const listeners = new Set();
   /** @type {Map<string, number>} */
   const items = new Map();
@@ -13,7 +25,7 @@ export function createBagStore(validIds) {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
     for (const [id, qty] of saved) {
-      if (validIds.has(id) && Number.isInteger(qty) && qty > 0) items.set(id, Math.min(qty, MAX_QTY));
+      if (typeof id === 'string' && isValid(id) && Number.isInteger(qty) && qty > 0) items.set(id, Math.min(qty, MAX_QTY));
     }
   } catch {
     // Almacenamiento corrupto o bloqueado: se empieza vacío.

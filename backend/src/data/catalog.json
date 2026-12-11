@@ -249,6 +249,106 @@
           "alt": "Llavero Reno Hembra visto por detrás, con su gorro rojo y moñito rosado"
         }
       ]
+    },
+    {
+      "id": "papa-noel",
+      "name": "Papá Noel",
+      "tagline": "Llavero o prendedor para la ropa",
+      "description": "Papá Noel de limpiapipas con traje y gorro rojos, barba blanca, cara rosadita, ojos saltones, nariz roja de pompón y botas negras. Trae un ganchito atrás para llevarlo prendido en la ropa; tú eliges si lo quieres de llavero o de prendedor.",
+      "available": true,
+      "theme": {
+        "main": "#FF4D4D",
+        "accent": "#FFFFFF"
+      },
+      "colors": [
+        "Rojo",
+        "Blanco",
+        "Rosado",
+        "Negro"
+      ],
+      "size": {
+        "height": 8,
+        "width": 6
+      },
+      "options": [
+        {
+          "id": "llavero",
+          "label": "Llavero",
+          "detail": "con argolla"
+        },
+        {
+          "id": "prendedor",
+          "label": "Prendedor",
+          "detail": "con gancho para la ropa"
+        }
+      ],
+      "images": [
+        {
+          "src": "/media/products/papa-noel-frente.webp",
+          "view": "Frente",
+          "alt": "Papá Noel visto de frente: traje y gorro rojos, barba blanca y nariz roja"
+        },
+        {
+          "src": "/media/products/papa-noel-lado.webp",
+          "view": "Lado",
+          "alt": "Papá Noel visto de lado"
+        },
+        {
+          "src": "/media/products/papa-noel-espalda.webp",
+          "view": "Espalda",
+          "alt": "Papá Noel visto por detrás"
+        }
+      ]
+    },
+    {
+      "id": "mama-noel",
+      "name": "Mamá Noel",
+      "tagline": "Llavero o prendedor para la ropa",
+      "description": "Mamá Noel de limpiapipas con vestido y gorro rojos, cara rosadita, ojos verdes saltones, nariz roja de pompón y botas negras. Trae un ganchito atrás para llevarla prendida en la ropa; tú eliges si la quieres de llavero o de prendedor.",
+      "available": true,
+      "theme": {
+        "main": "#FF8FCB",
+        "accent": "#FF4D4D"
+      },
+      "colors": [
+        "Rojo",
+        "Blanco",
+        "Rosado",
+        "Negro"
+      ],
+      "size": {
+        "height": 8,
+        "width": 6
+      },
+      "options": [
+        {
+          "id": "llavero",
+          "label": "Llavero",
+          "detail": "con argolla"
+        },
+        {
+          "id": "prendedor",
+          "label": "Prendedor",
+          "detail": "con gancho para la ropa"
+        }
+      ],
+      "images": [
+        {
+          "src": "/media/products/mama-noel-frente.webp",
+          "view": "Frente",
+          "alt": "Mamá Noel vista de frente: vestido y gorro rojos, cara rosada y ojos verdes"
+        },
+        {
+          "src": "/media/products/mama-noel-lado.webp",
+          "view": "Lado",
+          "alt": "Mamá Noel vista de lado"
+        },
+        {
+          "src": "/media/products/mama-noel-espalda.webp",
+          "view": "Espalda",
+          "alt": "Mamá Noel vista por detrás"
+        }
+      ]
     }
   ]
 }

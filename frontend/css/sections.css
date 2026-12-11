@@ -631,6 +631,7 @@ html[data-route='contacto'] .view:not([data-view='contacto']) { display: none; }
 .bag-line img { width: 4.2rem; height: 4.2rem; padding: .2rem; object-fit: contain; border-radius: 50%; background: var(--line-bg, var(--pollito-500)); }
 .bag-line__name { margin: 0; font-weight: var(--fw-black); }
 .bag-line__price { margin: 0; font-size: var(--fs-small); }
+.bag-line__option { margin: 0; font-size: var(--fs-small); font-weight: var(--fw-bold); }
 .bag-line__side { display: grid; justify-items: end; gap: .3rem; }
 .bag-line__remove { padding: 0; border: 0; background: none; font-size: .85rem; text-decoration: underline; cursor: pointer; }
 .bag__empty { margin: var(--space-6) 0; text-align: center; }

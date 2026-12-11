@@ -106,7 +106,9 @@ export function createApiRouter({ catalog, aiPreview, accounts, ledger, photos, 
     const products = catalog.list().map((p) => ({
       ...p,
       // Enlace directo: «¡Hola! Me interesa pedir el llavero X. ¿Está disponible?»
-      orderUrl: buildWhatsappLink(buildProductMessage(p)),
+      orderUrl: buildWhatsappLink(buildProductMessage(p, p.options[0])),
+      // Cada opción (llavero / prendedor…) con su propio enlace directo.
+      options: p.options.map((o) => ({ ...o, orderUrl: buildWhatsappLink(buildProductMessage(p, o)) })),
       // «Me gustó el llavero X y me gustaría personalizarlo…»
       customizeUrl: buildWhatsappLink(config.messages.productCustom(p.name)),
     }));
@@ -122,17 +124,26 @@ export function createApiRouter({ catalog, aiPreview, accounts, ledger, photos, 
       throw new ValidationError('El pedido tiene demasiados productos distintos.', 'items');
     }
 
-    // Agrupa por producto para evitar líneas duplicadas.
-    const quantities = new Map();
+    // Agrupa por producto (y opción) para evitar líneas duplicadas.
+    const lineMap = new Map();
     for (const raw of body.items) {
       const item = requireObject(raw, 'items');
       const productId = cleanText(item.productId, { field: 'productId', max: 60, required: true });
       const product = catalog.findAvailable(productId);
       if (!product) throw new ValidationError(`El producto "${productId}" no está disponible.`, 'productId');
       const quantity = cleanInt(item.quantity, { field: 'quantity', min: 1, max: config.limits.maxQuantityPerItem });
-      quantities.set(product, Math.min((quantities.get(product) ?? 0) + quantity, config.limits.maxQuantityPerItem));
+      // Si el producto tiene opciones (llavero / prendedor), sin elegir se usa la primera.
+      const optionId = cleanText(item.option, { field: 'opción', max: 60 });
+      const option = product.options.length
+        ? (optionId ? product.options.find((o) => o.id === optionId) : product.options[0])
+        : null;
+      if (optionId && !option) throw new ValidationError(`«${product.name}» no tiene la opción "${optionId}".`, 'option');
+      const key = `${product.id}|${option?.id ?? ''}`;
+      const line = lineMap.get(key) ?? { product, option, quantity: 0 };
+      line.quantity = Math.min(line.quantity + quantity, config.limits.maxQuantityPerItem);
+      lineMap.set(key, line);
     }
-    const lines = [...quantities].map(([product, quantity]) => ({ product, quantity }));
+    const lines = [...lineMap.values()];
 
     const customer = requireObject(body.customer ?? {}, 'customer');
     const { message, total, units } = buildOrderMessage(lines, {

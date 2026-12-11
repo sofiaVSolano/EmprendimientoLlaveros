@@ -5,6 +5,7 @@
  * llavero basta con agregar una entrada allí (y sus fotos en /media/products):
  * la API y la web lo muestran sin tocar ningún componente.
  * Con `"collection": "exoticos"` sale en la sección «Llaveros exóticos».
+ * Con `"options"` el cliente elige cómo lo quiere (p. ej. llavero o prendedor).
  */
 import fs from 'node:fs';
 import { config } from '../config/index.js';
@@ -47,6 +48,16 @@ function validateProduct(p, index) {
       assert(size[key] === undefined || (typeof size[key] === 'string' && size[key].trim()), `${where}: size.${key} debe ser un texto`);
     }
   }
+  // Opciones de armado opcionales (p. ej. llavero con argolla o prendedor con gancho):
+  // [{ id, label, detail? }]. La primera es la que viene marcada.
+  const options = p.options ?? [];
+  assert(Array.isArray(options), `${where}: "options" debe ser una lista`);
+  for (const o of options) {
+    assert(ID_PATTERN.test(o?.id ?? ''), `${where}: cada opción necesita un "id" en minúsculas`);
+    assert(typeof o.label === 'string' && o.label.trim(), `${where}: cada opción necesita "label"`);
+    assert(o.detail === undefined || typeof o.detail === 'string', `${where}: "detail" de la opción debe ser un texto`);
+  }
+  assert(new Set(options.map((o) => o.id)).size === options.length, `${where}: hay opciones repetidas`);
   return Object.freeze({
     id: p.id,
     collection,
@@ -58,6 +69,7 @@ function validateProduct(p, index) {
     theme: Object.freeze({ ...theme }),
     colors: Array.isArray(p.colors) ? [...p.colors] : [],
     size: size ? Object.freeze({ ...size }) : null,
+    options: options.map((o) => Object.freeze({ id: o.id, label: o.label.trim(), detail: o.detail?.trim() ?? '' })),
     // Tamaño real + srcset: el navegador reserva el espacio y baja solo la variante necesaria.
     images: p.images.map((img) =>
       Object.freeze(describeImage({ src: img.src, view: img.view ?? '', alt: img.alt }, config.paths.media)),

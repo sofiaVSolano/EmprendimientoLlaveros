@@ -37,6 +37,8 @@ export const business = Object.freeze({
    */
   messages: Object.freeze({
     product: (name) => `¡Hola! Me interesa pedir el llavero ${name}. ¿Está disponible?`,
+    /** Producto con opción elegida: «…pedir Papá Noel como prendedor (con gancho para la ropa)…». */
+    productOption: (name, option) => `¡Hola! Me interesa pedir ${name} como ${option}. ¿Está disponible?`,
     quote: () => '¡Hola! Me gustaría cotizar un llavero personalizado. Tengo una idea que quisiera compartirles.',
     greeting: () => '¡Hola! Vi sus llaveros y me gustaría más información.',
     orderIntro: () => '¡Hola! Me interesa pedir estos llaveros:',

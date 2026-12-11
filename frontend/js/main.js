@@ -5,7 +5,7 @@
 import { $, $$ } from './lib/dom.js';
 import { api } from './lib/api.js';
 import { configureMoney, formatPrice } from './lib/format.js';
-import { createBagStore } from './lib/bag-store.js';
+import { bagKey, createBagStore, parseBagKey } from './lib/bag-store.js';
 import { createSwingSystem } from './lib/swing.js';
 import { setWhatsappHref } from './lib/open-whatsapp.js';
 import { loadSprite } from './lib/sprite.js';
@@ -79,18 +79,23 @@ async function start() {
 
   const productsById = new Map(products.map((p) => [p.id, p]));
   const swing = createSwingSystem();
-  const store = createBagStore(new Set(productsById.keys()));
+  const store = createBagStore((key) => {
+    const { productId, option } = parseBagKey(key);
+    const product = productsById.get(productId);
+    return Boolean(product) && (!option || product.options?.some((o) => o.id === option));
+  });
   const bagButton = $('[data-open-bag]');
 
   updateReferencePrice(products);
   renderHero(products, swing);
   renderGarland(products, swing);
   initBag(store, productsById);
-  async function onAdd(product, quantity, img) {
+  async function onAdd(product, quantity, img, option = null) {
     // El llavero vuela a la bolsita; al llegar, se suma y la bolsita salta.
     await flyToBag(img, bagButton);
-    store.add(product.id, quantity);
-    toast(`${quantity} × ${product.name} a la bolsita ✿`);
+    store.add(bagKey(product.id, option?.id), quantity);
+    const as = option ? ` (${option.label.toLowerCase()})` : '';
+    toast(`${quantity} × ${product.name}${as} a la bolsita ✿`);
   }
   const classics = products.filter((p) => p.collection !== 'exoticos');
   const exotics = products.filter((p) => p.collection === 'exoticos');
