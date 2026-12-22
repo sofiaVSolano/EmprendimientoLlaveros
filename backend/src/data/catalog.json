@@ -349,6 +349,44 @@
           "alt": "Mamá Noel vista por detrás"
         }
       ]
+    },
+    {
+      "id": "perro",
+      "name": "Perro",
+      "tagline": "Morado, orejón y con la lengua afuera",
+      "description": "Perrito morado de limpiapipas, sentado, con orejas caídas, una franja lila de la frente a la espalda, hocico lila, nariz negra de pompón, lengua fucsia afuera, ojos saltones y colita lila enroscada. Viene con argolla de estrella.",
+      "available": true,
+      "theme": {
+        "main": "#B79BFF",
+        "accent": "#FF3D9A"
+      },
+      "colors": [
+        "Morado",
+        "Lila",
+        "Fucsia",
+        "Negro"
+      ],
+      "size": {
+        "height": 4,
+        "width": 5
+      },
+      "images": [
+        {
+          "src": "/media/products/perro-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Perro visto de frente: perrito morado con hocico lila, nariz negra y lengua fucsia afuera"
+        },
+        {
+          "src": "/media/products/perro-lado.webp",
+          "view": "Lado",
+          "alt": "Llavero Perro visto de lado, con su colita lila"
+        },
+        {
+          "src": "/media/products/perro-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Perro visto por detrás, con la franja lila y la colita enroscada"
+        }
+      ]
     }
   ]
 }
