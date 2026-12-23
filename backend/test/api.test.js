@@ -27,12 +27,13 @@ test('GET /api/products lista el catálogo real', async () => {
   const res = await fetch(`${base}/api/products`);
   assert.equal(res.status, 200);
   const { products } = await res.json();
-  assert.deepEqual(products.map((p) => p.id), ['pollito-rana', 'pinguino', 'abeja', 'pato', 'reno-exotico', 'reno-macho', 'reno-hembra', 'papa-noel', 'mama-noel', 'perro']);
-  assert.ok(products.every((p) => p.price === 5000), 'todos usan el precio central');
+  assert.deepEqual(products.map((p) => p.id), ['pollito-rana', 'pinguino', 'abeja', 'pato', 'reno-exotico', 'reno-macho', 'reno-hembra', 'papa-noel', 'mama-noel', 'perro', 'vaca']);
+  // Todos usan el precio central, salvo la Vaca, que tiene precio propio.
+  assert.ok(products.every((p) => p.price === (p.id === 'vaca' ? 6000 : 5000)), 'precios del catálogo');
   // Colección: los exóticos salen en su propia sección; el resto son clásicos.
   assert.deepEqual(
     products.map((p) => p.collection),
-    ['clasicos', 'clasicos', 'clasicos', 'clasicos', 'exoticos', 'clasicos', 'clasicos', 'clasicos', 'clasicos', 'clasicos'],
+    ['clasicos', 'clasicos', 'clasicos', 'clasicos', 'exoticos', 'clasicos', 'clasicos', 'clasicos', 'clasicos', 'clasicos', 'clasicos'],
   );
 });
 

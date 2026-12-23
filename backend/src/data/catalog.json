@@ -387,6 +387,44 @@
           "alt": "Llavero Perro visto por detrás, con la franja lila y la colita enroscada"
         }
       ]
+    },
+    {
+      "id": "vaca",
+      "name": "Vaca",
+      "tagline": "Manchada, hocicona y con pezuñas rosadas",
+      "description": "Vaquita crema de limpiapipas con manchas café, orejitas paradas, hocico grande rosado, ojos saltones, pezuñas rosaditas y colita con la punta café. Viene con argolla y cadenita plateadas.",
+      "price": 6000,
+      "available": true,
+      "theme": {
+        "main": "#F3E2BD",
+        "accent": "#FF9EC7"
+      },
+      "colors": [
+        "Crema",
+        "Café",
+        "Rosado"
+      ],
+      "size": {
+        "height": 5,
+        "width": 7.5
+      },
+      "images": [
+        {
+          "src": "/media/products/vaca-frente.webp",
+          "view": "Frente",
+          "alt": "Llavero Vaca visto de frente: vaquita crema con manchas café, ojos saltones y hocico rosado"
+        },
+        {
+          "src": "/media/products/vaca-lado.webp",
+          "view": "Lado",
+          "alt": "Llavero Vaca visto de lado, con sus manchas café y pezuñas rosadas"
+        },
+        {
+          "src": "/media/products/vaca-espalda.webp",
+          "view": "Espalda",
+          "alt": "Llavero Vaca visto por detrás, con manchas café y la colita"
+        }
+      ]
     }
   ]
 }
